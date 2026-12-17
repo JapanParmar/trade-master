@@ -1238,18 +1238,18 @@ export default function MoneyFlowChart({
             className={`relative w-full rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118] ${className}`}
         >
             {/* Header & Legend */}
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3.5 sm:px-7 dark:border-[#1c2434]">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                    <div className="flex items-center gap-2.5 text-slate-950 dark:text-white">
+            <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 px-3.5 py-3 sm:gap-3 sm:px-7 sm:py-3.5 dark:border-[#1c2434]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-5">
+                    <div className="flex items-center gap-2 text-slate-950 sm:gap-2.5 dark:text-white">
                         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
                             <FlowWaveIcon className="h-4 w-4" />
                         </span>
-                        <h2 className="font-display text-base font-extrabold tracking-tight text-slate-950 dark:text-white">
+                        <h2 className="font-display text-sm font-extrabold tracking-tight text-slate-950 sm:text-base dark:text-white">
                             {title}
                         </h2>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-600 dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-600 sm:gap-x-4 sm:text-xs dark:text-slate-400">
                         <span>Thickness = ₹ flow</span>
                         <span>Speed = RVOL</span>
                         <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
@@ -1263,9 +1263,9 @@ export default function MoneyFlowChart({
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     {statusText && (
-                        <span className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-700 sm:inline-flex dark:border-[#242e42] dark:bg-[#131924] dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:px-2.5 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131924] dark:text-slate-300">
                             {statusDotClass && (
                                 <span className={`h-2 w-2 rounded-full ${statusDotClass}`} />
                             )}
@@ -1278,13 +1278,13 @@ export default function MoneyFlowChart({
                             <button
                                 type="button"
                                 onClick={onBadgeClick}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-900 transition-colors hover:bg-amber-100 sm:px-3 sm:py-1.5 sm:text-xs dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                             >
                                 <FlaskIcon className="h-3.5 w-3.5" />
                                 {badgeLabel}
                             </button>
                         ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-900 sm:px-3 sm:py-1.5 sm:text-xs dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
                                 <FlaskIcon className="h-3.5 w-3.5" />
                                 {badgeLabel}
                             </span>
@@ -1301,15 +1301,24 @@ export default function MoneyFlowChart({
                 </div>
             </header>
 
+            {/* Mobile Scroll Hint */}
+            {!isCollapsed && (
+                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 md:hidden dark:border-[#1a2230] dark:bg-[#0a0e14] dark:text-slate-400">
+                    <span>← Swipe chart horizontally →</span>
+                    <span>Tap node to inspect</span>
+                </div>
+            )}
+
             {/* Main Responsive Chart Area */}
             {!isCollapsed && (
-                <div className="relative overflow-x-auto px-3 pb-3 pt-1 sm:px-5">
+                <div className="relative overflow-x-auto px-2 pb-3 pt-1 sm:px-5">
                     <div className="relative min-w-[900px] w-full">
                         <svg
                             viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
                             className="block h-auto w-full select-none"
                             role="img"
                             aria-label="Sector to central inflow/outflow to stock money flow diagram"
+                            onClick={clearHover}
                         >
                             <defs>
                                 <filter
@@ -1417,6 +1426,10 @@ export default function MoneyFlowChart({
                                             onMouseMove={(e) =>
                                                 updateTooltipPosition(e, { type: "link", link })
                                             }
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                updateTooltipPosition(e, { type: "link", link });
+                                            }}
                                             onMouseLeave={clearHover}
                                         >
                                             {/* Subtle ambient glow for surge bands */}
@@ -1495,6 +1508,13 @@ export default function MoneyFlowChart({
                                             direction: "inflow",
                                         })
                                     }
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        updateTooltipPosition(e, {
+                                            type: "hub",
+                                            direction: "inflow",
+                                        });
+                                    }}
                                     onMouseLeave={clearHover}
                                 />
 
@@ -1519,6 +1539,13 @@ export default function MoneyFlowChart({
                                             direction: "outflow",
                                         })
                                     }
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        updateTooltipPosition(e, {
+                                            type: "hub",
+                                            direction: "outflow",
+                                        });
+                                    }}
                                     onMouseLeave={clearHover}
                                 />
                             </g>
@@ -1553,6 +1580,13 @@ export default function MoneyFlowChart({
                                                         sectorId: sector.id,
                                                     })
                                                 }
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    updateTooltipPosition(e, {
+                                                        type: "sector",
+                                                        sectorId: sector.id,
+                                                    });
+                                                }}
                                                 onMouseLeave={clearHover}
                                             >
                                                 <rect
@@ -1679,6 +1713,13 @@ export default function MoneyFlowChart({
                                             direction: "inflow",
                                         })
                                     }
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        updateTooltipPosition(e, {
+                                            type: "hub",
+                                            direction: "inflow",
+                                        });
+                                    }}
                                     onMouseLeave={clearHover}
                                 >
                                     <circle
@@ -1730,6 +1771,15 @@ export default function MoneyFlowChart({
                                                     direction: stock.direction,
                                                 })
                                             }
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                updateTooltipPosition(e, {
+                                                    type: "stock",
+                                                    symbol: stock.symbol,
+                                                    sectorId: stock.sectorId,
+                                                    direction: stock.direction,
+                                                });
+                                            }}
                                             onMouseLeave={clearHover}
                                         >
                                             <rect
@@ -1788,6 +1838,13 @@ export default function MoneyFlowChart({
                                             direction: "outflow",
                                         })
                                     }
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        updateTooltipPosition(e, {
+                                            type: "hub",
+                                            direction: "outflow",
+                                        });
+                                    }}
                                     onMouseLeave={clearHover}
                                 >
                                     <circle
@@ -1839,6 +1896,15 @@ export default function MoneyFlowChart({
                                                     direction: stock.direction,
                                                 })
                                             }
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                updateTooltipPosition(e, {
+                                                    type: "stock",
+                                                    symbol: stock.symbol,
+                                                    sectorId: stock.sectorId,
+                                                    direction: stock.direction,
+                                                });
+                                            }}
                                             onMouseLeave={clearHover}
                                         >
                                             <rect
@@ -1919,11 +1985,11 @@ export default function MoneyFlowChart({
             {tooltip && (
                 <div
                     role="status"
-                    className="pointer-events-none absolute z-20 w-max max-w-[260px] rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:border-[#2a3449] dark:bg-[#121722]/95 dark:text-slate-100"
+                    className="pointer-events-none absolute z-20 w-max max-w-[min(260px,calc(100%-24px))] rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:border-[#2a3449] dark:bg-[#121722]/95 dark:text-slate-100"
                     style={{
                         left: Math.min(
                             Math.max(12, tooltip.x + 14),
-                            Math.max(12, tooltip.containerWidth - 240)
+                            Math.max(12, tooltip.containerWidth - 260)
                         ),
                         top: Math.max(12, tooltip.y - 16),
                     }}

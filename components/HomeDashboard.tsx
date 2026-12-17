@@ -169,18 +169,18 @@ export default function HomeDashboard() {
 
     return (
         <main className="quant-grid-bg flex-1">
-            <div className="mx-auto max-w-[1440px] space-y-10 px-4 py-8 sm:px-6 lg:py-12">
+            <div className="mx-auto max-w-[1440px] space-y-6 px-3 py-5 sm:space-y-10 sm:px-6 sm:py-8 lg:py-12">
                 {/* Hero Command Grid */}
-                <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+                <section className="grid grid-cols-1 gap-5 sm:gap-8 lg:grid-cols-12 lg:items-stretch">
                     {/* Left Column: Editorial Quant Thesis & Primary Actions */}
-                    <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/95 p-7 shadow-sm backdrop-blur-sm sm:p-10 lg:col-span-7 dark:border-[#222b3c] dark:bg-[#0d1118]/95">
-                        <div className="space-y-6">
-                            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm sm:rounded-3xl sm:p-10 lg:col-span-7 dark:border-[#222b3c] dark:bg-[#0d1118]/95">
+                        <div className="space-y-4 sm:space-y-6">
+                            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 sm:px-3.5 sm:py-1.5 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                                 <span>Live NSE Terminal · 45 Equities · 23 Sectors</span>
                             </div>
 
-                            <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-slate-950 sm:text-5xl lg:text-[54px] dark:text-white">
+                            <h1 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[54px] dark:text-white">
                                 Read Market Breadth &amp;{" "}
                                 <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-cyan-300">
                                     Institutional Flow
@@ -188,7 +188,7 @@ export default function HomeDashboard() {
                                 in Real Time.
                             </h1>
 
-                            <p className="max-w-2xl text-base font-semibold leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+                            <p className="max-w-2xl text-sm font-semibold leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                                 Trade Master turns live Yahoo Finance WebSocket equity ticks into two
                                 purpose-built analytical workspaces: a squarified{" "}
                                 <strong className="font-extrabold text-slate-900 dark:text-white">
@@ -202,11 +202,11 @@ export default function HomeDashboard() {
                             </p>
                         </div>
 
-                        <div className="mt-8 space-y-6">
-                            <div className="flex flex-wrap items-center gap-3.5">
+                        <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                                 <Link
                                     href="/heatmap"
-                                    className="inline-flex items-center gap-2.5 rounded-xl bg-slate-950 px-6 py-3.5 text-sm font-extrabold tracking-tight text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-slate-950 px-6 py-3.5 text-sm font-extrabold tracking-tight text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-800 sm:w-auto dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                                 >
                                     <span>Launch Market Heatmap</span>
                                     <span aria-hidden="true">→</span>
@@ -214,7 +214,7 @@ export default function HomeDashboard() {
 
                                 <Link
                                     href="/money-flow"
-                                    className="inline-flex items-center gap-2.5 rounded-xl border-2 border-slate-300 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-slate-900 transition-all hover:-translate-y-0.5 hover:border-slate-900 dark:border-[#2c364b] dark:bg-[#131924] dark:text-white dark:hover:border-emerald-400"
+                                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-slate-300 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-slate-900 transition-all hover:-translate-y-0.5 hover:border-slate-900 sm:w-auto dark:border-[#2c364b] dark:bg-[#131924] dark:text-white dark:hover:border-emerald-400"
                                 >
                                     <span>Open Money Flow</span>
                                     <span aria-hidden="true">→</span>
@@ -222,29 +222,29 @@ export default function HomeDashboard() {
                             </div>
 
                             {/* Key Terminal Specs */}
-                            <div className="grid grid-cols-3 gap-3 border-t border-slate-200/80 pt-6 dark:border-[#1f2737]">
+                            <div className="grid grid-cols-3 gap-2 border-t border-slate-200/80 pt-5 sm:gap-3 sm:pt-6 dark:border-[#1f2737]">
                                 <div>
-                                    <div className="font-mono text-2xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                                    <div className="font-mono text-xl font-extrabold text-slate-950 tabular-nums sm:text-2xl dark:text-white">
                                         {summary.totalCount}
                                     </div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        NSE Constituents
+                                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-slate-400">
+                                        NSE Stocks
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="font-mono text-2xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                                    <div className="font-mono text-xl font-extrabold text-slate-950 tabular-nums sm:text-2xl dark:text-white">
                                         23
                                     </div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Industry Sectors
+                                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-slate-400">
+                                        Sectors
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="font-mono text-2xl font-extrabold text-emerald-600 tabular-nums dark:text-emerald-400">
+                                    <div className="font-mono text-xl font-extrabold text-emerald-600 tabular-nums sm:text-2xl dark:text-emerald-400">
                                         60 FPS
                                     </div>
-                                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Live Flow Canvas
+                                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-slate-400">
+                                        Live Flow
                                     </div>
                                 </div>
                             </div>
@@ -252,7 +252,7 @@ export default function HomeDashboard() {
                     </div>
 
                     {/* Right Column: Live Market Telemetry Card */}
-                    <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm backdrop-blur-sm sm:p-8 lg:col-span-5 dark:border-[#222b3c] dark:bg-[#0d1118]/95">
+                    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm backdrop-blur-sm sm:rounded-3xl sm:p-8 lg:col-span-5 dark:border-[#222b3c] dark:bg-[#0d1118]/95">
                         <div className="space-y-5">
                             <div className="flex items-center justify-between gap-2">
                                 <div>
@@ -314,12 +314,12 @@ export default function HomeDashboard() {
                             </div>
 
                             {/* Net Flow KPI Strip */}
-                            <div className="grid grid-cols-3 gap-2.5">
+                            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-[#1f2838] dark:bg-[#121722]">
                                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         Inflow
                                     </div>
-                                    <div className="mt-1 font-mono text-base font-extrabold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                    <div className="mt-1 font-mono text-sm font-extrabold text-emerald-700 tabular-nums sm:text-base dark:text-emerald-400">
                                         +₹{inrFmt.format(Math.round(summary.totalInflow))}
                                     </div>
                                 </div>
@@ -327,16 +327,16 @@ export default function HomeDashboard() {
                                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         Outflow
                                     </div>
-                                    <div className="mt-1 font-mono text-base font-extrabold text-rose-600 tabular-nums dark:text-rose-400">
+                                    <div className="mt-1 font-mono text-sm font-extrabold text-rose-600 tabular-nums sm:text-base dark:text-rose-400">
                                         -₹{inrFmt.format(Math.round(summary.totalOutflow))}
                                     </div>
                                 </div>
-                                <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-[#1f2838] dark:bg-[#121722]">
+                                <div className="col-span-2 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 sm:col-span-1 dark:border-[#1f2838] dark:bg-[#121722]">
                                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         Net Bias
                                     </div>
                                     <div
-                                        className={`mt-1 font-mono text-base font-extrabold tabular-nums ${
+                                        className={`mt-1 font-mono text-sm font-extrabold tabular-nums sm:text-base ${
                                             summary.netFlow >= 0
                                                 ? "text-emerald-700 dark:text-emerald-400"
                                                 : "text-rose-600 dark:text-rose-400"
@@ -349,7 +349,7 @@ export default function HomeDashboard() {
                             </div>
 
                             {/* Top Movers Mini Lists */}
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="space-y-2">
                                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                                         ▲ Top Leaders
@@ -505,29 +505,29 @@ export default function HomeDashboard() {
                             </div>
 
                             {/* Stylized Flow Diagram Preview */}
-                            <div className="relative flex h-40 items-center justify-between overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3 dark:border-[#1f2838] dark:bg-[#07090d]">
-                                <div className="z-10 space-y-2 text-xs font-extrabold">
-                                    <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                        <span className="h-2.5 w-14 rounded-full bg-emerald-600" />
+                            <div className="relative flex h-40 items-center justify-between gap-2 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 sm:px-5 dark:border-[#1f2838] dark:bg-[#07090d]">
+                                <div className="z-10 shrink-0 space-y-2 text-[11px] font-extrabold sm:text-xs">
+                                    <div className="flex items-center gap-1.5 text-slate-800 sm:gap-2 dark:text-slate-200">
+                                        <span className="h-2.5 w-8 rounded-full bg-emerald-600 sm:w-14" />
                                         <span>BANK</span>
                                     </div>
-                                    <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                        <span className="h-2.5 w-10 rounded-full bg-emerald-500" />
+                                    <div className="flex items-center gap-1.5 text-slate-800 sm:gap-2 dark:text-slate-200">
+                                        <span className="h-2.5 w-6 rounded-full bg-emerald-500 sm:w-10" />
                                         <span>PHARMA</span>
                                     </div>
-                                    <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                        <span className="h-2.5 w-8 rounded-full bg-amber-500" />
+                                    <div className="flex items-center gap-1.5 text-slate-800 sm:gap-2 dark:text-slate-200">
+                                        <span className="h-2.5 w-5 rounded-full bg-amber-500 sm:w-8" />
                                         <span>DEFENCE</span>
                                     </div>
-                                    <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
-                                        <span className="h-2.5 w-11 rounded-full bg-rose-600" />
+                                    <div className="flex items-center gap-1.5 text-slate-800 sm:gap-2 dark:text-slate-200">
+                                        <span className="h-2.5 w-7 rounded-full bg-rose-600 sm:w-11" />
                                         <span>IT</span>
                                     </div>
                                 </div>
 
                                 <svg
                                     viewBox="0 0 240 120"
-                                    className="h-full w-40 opacity-85"
+                                    className="h-full min-w-[70px] flex-1 max-w-[160px] opacity-85"
                                     aria-hidden="true"
                                 >
                                     <path

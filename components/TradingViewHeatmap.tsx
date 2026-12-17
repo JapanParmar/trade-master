@@ -326,6 +326,10 @@ export default function TradingViewHeatmap() {
     const [searchQuery, setSearchQuery] = useState("");
     const [openMenu, setOpenMenu] = useState<"size" | "color" | null>(null);
     const [hoveredTile, setHoveredTile] = useState<HoveredTileState | null>(null);
+    const [selectedStock, setSelectedStock] = useState<HeatmapStockItem | null>(
+        null
+    );
+    const [viewMode, setViewMode] = useState<"matrix" | "cards">("matrix");
 
     // Live Yahoo Finance state
     const [wsStatus, setWsStatus] = useState<WsStatus>("loading");
@@ -339,6 +343,7 @@ export default function TradingViewHeatmap() {
 
     // Measure treemap container dynamically via ResizeObserver
     useEffect(() => {
+        if (viewMode !== "matrix") return;
         const el = canvasBoxRef.current;
         if (!el) return;
 
@@ -356,7 +361,7 @@ export default function TradingViewHeatmap() {
         const ro = new ResizeObserver(updateSize);
         ro.observe(el);
         return () => ro.disconnect();
-    }, []);
+    }, [viewMode]);
 
     // Close menus on outside click or Escape key
     useEffect(() => {
@@ -698,6 +703,42 @@ export default function TradingViewHeatmap() {
         );
     }, [activeStocks, zoomedSectorId]);
 
+    const cardsGroupedBySector = useMemo(() => {
+        const query = searchQuery.trim().toUpperCase();
+        const filtered = activeStocks.filter((s) => {
+            if (zoomedSectorId && s.sectorId !== zoomedSectorId) return false;
+            if (
+                query &&
+                !s.symbol.includes(query) &&
+                !s.sectorName.toUpperCase().includes(query)
+            ) {
+                return false;
+            }
+            return true;
+        });
+
+        const map = new Map<
+            string,
+            { sectorId: string; sectorName: string; stocks: HeatmapStockItem[] }
+        >();
+        for (const s of filtered) {
+            const group = map.get(s.sectorId);
+            if (group) group.stocks.push(s);
+            else {
+                map.set(s.sectorId, {
+                    sectorId: s.sectorId,
+                    sectorName: s.sectorName,
+                    stocks: [s],
+                });
+            }
+        }
+
+        return Array.from(map.values()).map((g) => ({
+            ...g,
+            stocks: [...g.stocks].sort((a, b) => b.marketCap - a.marketCap),
+        }));
+    }, [activeStocks, searchQuery, zoomedSectorId]);
+
     const toggleFullscreen = useCallback(() => {
         const el = rootRef.current;
         if (!el) return;
@@ -731,18 +772,19 @@ export default function TradingViewHeatmap() {
         const tileW = Math.max(2, width - gap);
         const tileH = Math.max(2, height - gap);
 
-        const showTag = tileW >= 82 && tileH >= 68;
-        const showTicker = tileW >= 32 && tileH >= 18;
-        const showPct = tileW >= 46 && tileH >= 34;
-        const showPrice = tileW >= 96 && tileH >= 92;
+        const showTag = tileW >= 78 && tileH >= 64;
+        const showTicker = tileW >= 26 && tileH >= 16;
+        const showPct = tileW >= 42 && tileH >= 32;
+        const showPrice = tileW >= 92 && tileH >= 88;
 
         const minDim = Math.min(tileW, tileH);
-        const tickerFont = Math.max(10, Math.min(25, Math.round(minDim * 0.16)));
-        const pctFont = Math.max(9.5, Math.min(16, Math.round(tickerFont * 0.74)));
+        const tickerFont = Math.max(9.5, Math.min(25, Math.round(minDim * 0.16)));
+        const pctFont = Math.max(9, Math.min(16, Math.round(tickerFont * 0.74)));
 
         const isUp = stock.changePercent >= 0;
         const sign = isUp ? "+" : "";
         const pctLabel = `${sign}${stock.changePercent.toFixed(2)}%`;
+        const isSelected = selectedStock?.id === stock.id;
 
         return (
             <div
@@ -762,9 +804,16 @@ export default function TradingViewHeatmap() {
                     });
                 }}
                 onMouseLeave={() => setHoveredTile(null)}
-                onClick={() => {
+                onClick={() => setSelectedStock(stock)}
+                onDoubleClick={() => {
                     if (groupBy === "sector" && !zoomedSectorId) {
                         setZoomedSectorId(stock.sectorId);
+                    }
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedStock(stock);
                     }
                 }}
                 style={{
@@ -779,7 +828,11 @@ export default function TradingViewHeatmap() {
                         ? "repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 7px)"
                         : undefined,
                 }}
-                className="group absolute flex flex-col items-center justify-center overflow-hidden rounded-[6px] px-1.5 text-center select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,filter,opacity,box-shadow] duration-150 hover:z-20 hover:brightness-110 hover:ring-2 hover:ring-slate-950/75 dark:hover:ring-white/90"
+                className={`group absolute flex flex-col items-center justify-center overflow-hidden rounded-[6px] px-1 text-center select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,filter,opacity,box-shadow] duration-150 hover:z-20 hover:brightness-110 hover:ring-2 hover:ring-slate-950/75 dark:hover:ring-white/90 ${
+                    isSelected
+                        ? "z-20 ring-2 ring-slate-950 dark:ring-white"
+                        : ""
+                }`}
             >
                 {/* Top specular accent bar for strong movers */}
                 {tileColors.isExtreme && tileW >= 36 && (
@@ -842,25 +895,29 @@ export default function TradingViewHeatmap() {
     return (
         <div
             ref={rootRef}
-            className="flex h-[calc(100vh-88px)] min-h-[650px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950 shadow-lg dark:border-[#222a3a] dark:bg-[#0b0e14] dark:text-[#e6edf7]"
+            className={`flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950 shadow-lg dark:border-[#222a3a] dark:bg-[#0b0e14] dark:text-[#e6edf7] ${
+                viewMode === "matrix"
+                    ? "h-[calc(100dvh-136px)] min-h-[500px] md:h-[calc(100dvh-92px)] md:min-h-[620px]"
+                    : "min-h-[500px]"
+            }`}
         >
             {/* Top Market Breadth & Telemetry Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-slate-50/90 px-4 py-2.5 dark:border-[#1e2636] dark:bg-[#0f131c]">
-                <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/90 bg-slate-50/90 px-3 py-2 sm:px-4 sm:py-2.5 dark:border-[#1e2636] dark:bg-[#0f131c]">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-[3px] bg-emerald-500" />
-                        <span className="font-display text-sm font-extrabold tracking-tight text-slate-950 dark:text-white">
+                        <span className="font-display text-xs font-extrabold tracking-tight text-slate-950 sm:text-sm dark:text-white">
                             QUANT PULSE MATRIX
                         </span>
                     </div>
 
                     {/* Breadth Progress Pill */}
                     {activeStocks.length > 0 && (
-                        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs dark:border-[#252f42] dark:bg-[#141925]">
+                        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] sm:gap-2 sm:px-2.5 sm:text-xs dark:border-[#252f42] dark:bg-[#141925]">
                             <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
                                 {breadthStats.advancers}▲
                             </span>
-                            <div className="flex h-2 w-20 overflow-hidden rounded-full bg-rose-500/30">
+                            <div className="flex h-2 w-14 overflow-hidden rounded-full bg-rose-500/30 sm:w-20">
                                 <div
                                     style={{ width: `${breadthStats.advPct}%` }}
                                     className="h-full bg-emerald-600 dark:bg-emerald-400"
@@ -901,9 +958,9 @@ export default function TradingViewHeatmap() {
                     )}
                 </div>
 
-                {/* Color Legend Scale */}
-                <div className="hidden items-center gap-2 md:flex">
-                    <span className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {/* Color Legend Scale (responsive across all sizes) */}
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="hidden font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:inline dark:text-slate-400">
                         Intensity
                     </span>
                     <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 shadow-2xs dark:border-[#273145]">
@@ -911,7 +968,7 @@ export default function TradingViewHeatmap() {
                             <div
                                 key={step.label}
                                 style={{ backgroundColor: step.color, color: step.fg }}
-                                className="px-2 py-0.5 font-mono text-[10.5px] font-extrabold tabular-nums"
+                                className="px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold tabular-nums sm:px-2 sm:text-[10.5px]"
                             >
                                 {step.label}
                             </div>
@@ -921,8 +978,8 @@ export default function TradingViewHeatmap() {
             </div>
 
             {/* Command Control Deck */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 text-xs dark:border-[#1e2636] dark:bg-[#0b0e14]">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 text-xs sm:px-4 dark:border-[#1e2636] dark:bg-[#0b0e14]">
+                <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2">
                     {/* Universe Switcher */}
                     <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
                         <button
@@ -930,22 +987,24 @@ export default function TradingViewHeatmap() {
                             onClick={() => {
                                 setUniverse("nse-live");
                                 setZoomedSectorId(null);
+                                setSelectedStock(null);
                             }}
-                            className={`rounded-lg px-3 py-1 text-xs font-extrabold transition-all ${
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
                                 universe === "nse-live"
                                     ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
                                     : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
-                            NSE 45 (LIVE)
+                            NSE 45
                         </button>
                         <button
                             type="button"
                             onClick={() => {
                                 setUniverse("sp500-demo");
                                 setZoomedSectorId(null);
+                                setSelectedStock(null);
                             }}
-                            className={`rounded-lg px-3 py-1 text-xs font-extrabold transition-all ${
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
                                 universe === "sp500-demo"
                                     ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
                                     : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
@@ -955,52 +1014,82 @@ export default function TradingViewHeatmap() {
                         </button>
                     </div>
 
-                    {/* Size By Dropdown */}
-                    <div className="relative" data-qm-dropdown>
+                    {/* View Mode Switcher (Matrix Treemap vs Responsive Cards) */}
+                    <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
                         <button
                             type="button"
-                            onClick={() =>
-                                setOpenMenu((m) => (m === "size" ? null : "size"))
-                            }
-                            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                                openMenu === "size"
-                                    ? "border-slate-400 bg-slate-100 text-slate-950 dark:border-emerald-500/50 dark:bg-[#1a2232] dark:text-white"
-                                    : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1a2232]"
+                            onClick={() => setViewMode("matrix")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:text-xs ${
+                                viewMode === "matrix"
+                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#1f2838] dark:text-white"
+                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
-                            <span className="text-slate-500 dark:text-slate-400">Size:</span>
-                            <span className="font-extrabold">
-                                {SIZE_OPTIONS.find((o) => o.value === sizeBy)?.label}
-                            </span>
-                            <span className="text-[10px] text-slate-400">▾</span>
+                            Matrix
                         </button>
-
-                        {openMenu === "size" && (
-                            <div className="absolute left-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-[#2a3449] dark:bg-[#131924]">
-                                <div className="px-3 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Block Area Metric
-                                </div>
-                                {SIZE_OPTIONS.map((opt) => (
-                                    <button
-                                        key={opt.value}
-                                        type="button"
-                                        onClick={() => {
-                                            setSizeBy(opt.value);
-                                            setOpenMenu(null);
-                                        }}
-                                        className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs font-bold transition-colors ${
-                                            sizeBy === opt.value
-                                                ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950"
-                                                : "text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1d2536]"
-                                        }`}
-                                    >
-                                        <span>{opt.label}</span>
-                                        {sizeBy === opt.value && <span>✓</span>}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("cards")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:text-xs ${
+                                viewMode === "cards"
+                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#1f2838] dark:text-white"
+                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                            }`}
+                        >
+                            Cards
+                        </button>
                     </div>
+
+                    {/* Size By Dropdown */}
+                    {viewMode === "matrix" && (
+                        <div className="relative" data-qm-dropdown>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setOpenMenu((m) => (m === "size" ? null : "size"))
+                                }
+                                className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-2.5 sm:text-xs ${
+                                    openMenu === "size"
+                                        ? "border-slate-400 bg-slate-100 text-slate-950 dark:border-emerald-500/50 dark:bg-[#1a2232] dark:text-white"
+                                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1a2232]"
+                                }`}
+                            >
+                                <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
+                                    Size:
+                                </span>
+                                <span className="font-extrabold">
+                                    {SIZE_OPTIONS.find((o) => o.value === sizeBy)?.label}
+                                </span>
+                                <span className="text-[10px] text-slate-400">▾</span>
+                            </button>
+
+                            {openMenu === "size" && (
+                                <div className="absolute left-0 top-full z-30 mt-1.5 w-48 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-[#2a3449] dark:bg-[#131924]">
+                                    <div className="px-3 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                        Block Area Metric
+                                    </div>
+                                    {SIZE_OPTIONS.map((opt) => (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            onClick={() => {
+                                                setSizeBy(opt.value);
+                                                setOpenMenu(null);
+                                            }}
+                                            className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs font-bold transition-colors ${
+                                                sizeBy === opt.value
+                                                    ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950"
+                                                    : "text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1d2536]"
+                                            }`}
+                                        >
+                                            <span>{opt.label}</span>
+                                            {sizeBy === opt.value && <span>✓</span>}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {/* Color By Dropdown */}
                     <div className="relative" data-qm-dropdown>
@@ -1009,7 +1098,7 @@ export default function TradingViewHeatmap() {
                             onClick={() =>
                                 setOpenMenu((m) => (m === "color" ? null : "color"))
                             }
-                            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                            className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                                 openMenu === "color"
                                     ? "border-slate-400 bg-slate-100 text-slate-950 dark:border-emerald-500/50 dark:bg-[#1a2232] dark:text-white"
                                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1a2232]"
@@ -1023,7 +1112,7 @@ export default function TradingViewHeatmap() {
                         </button>
 
                         {openMenu === "color" && (
-                            <div className="absolute left-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-[#2a3449] dark:bg-[#131924]">
+                            <div className="absolute left-0 top-full z-30 mt-1.5 w-48 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-[#2a3449] dark:bg-[#131924]">
                                 <div className="px-3 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                                     Color Encoding
                                 </div>
@@ -1050,28 +1139,32 @@ export default function TradingViewHeatmap() {
                     </div>
 
                     {/* Group By Toggle */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setGroupBy((g) => (g === "sector" ? "none" : "sector"));
-                            setZoomedSectorId(null);
-                        }}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1a2232]"
-                    >
-                        <span className="text-slate-500 dark:text-slate-400">Layout:</span>
-                        <span className="font-extrabold">
-                            {groupBy === "sector" ? "By Sector" : "Flat Grid"}
-                        </span>
-                    </button>
+                    {viewMode === "matrix" && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setGroupBy((g) => (g === "sector" ? "none" : "sector"));
+                                setZoomedSectorId(null);
+                            }}
+                            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-800 transition-colors hover:bg-slate-50 sm:gap-1.5 sm:px-2.5 sm:text-xs dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1a2232]"
+                        >
+                            <span className="hidden text-slate-500 sm:inline dark:text-slate-400">
+                                Layout:
+                            </span>
+                            <span className="font-extrabold">
+                                {groupBy === "sector" ? "Sector" : "Flat"}
+                            </span>
+                        </button>
+                    )}
 
                     {/* Ticker Search Filter */}
-                    <div className="relative flex items-center">
+                    <div className="relative flex min-w-[125px] flex-1 items-center sm:flex-none">
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search ticker..."
-                            className="h-8 w-32 rounded-lg border border-slate-200 bg-slate-50 px-2.5 pr-7 font-mono text-xs font-bold text-slate-950 placeholder-slate-400 outline-none focus:border-emerald-600 focus:bg-white sm:w-40 dark:border-[#242e42] dark:bg-[#131822] dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-500"
+                            className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 pr-7 font-mono text-xs font-bold text-slate-950 placeholder-slate-400 outline-none focus:border-emerald-600 focus:bg-white sm:w-40 dark:border-[#242e42] dark:bg-[#131822] dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-500"
                         />
                         {searchQuery && (
                             <button
@@ -1101,9 +1194,9 @@ export default function TradingViewHeatmap() {
                 </div>
 
                 {/* Right Side: Live Status + Money Flow Link + Fullscreen */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
                     {universe === "nse-live" && (
-                        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-700 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
+                        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
                             <span
                                 className={`h-2 w-2 rounded-full ${
                                     wsStatus === "connected"
@@ -1115,195 +1208,341 @@ export default function TradingViewHeatmap() {
                             />
                             <span>
                                 {wsStatus === "connected"
-                                    ? `LIVE WS · ${tickCount} TICKS`
+                                    ? `LIVE WS · ${tickCount}`
                                     : wsStatus === "loading"
-                                      ? "LOADING NSE..."
+                                      ? "LOADING..."
                                       : wsStatus === "connecting"
-                                        ? "CONNECTING WS..."
-                                        : "OFFLINE / SNAPSHOT"}
+                                        ? "CONNECTING..."
+                                        : "SNAPSHOT"}
                             </span>
                         </div>
                     )}
 
-                    <Link
-                        href="/money-flow"
-                        className="rounded-lg border border-slate-200 bg-slate-950 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
-                    >
-                        Money Flow →
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/money-flow"
+                            className="rounded-lg border border-slate-200 bg-slate-950 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                        >
+                            Money Flow →
+                        </Link>
 
-                    <button
-                        type="button"
-                        onClick={toggleFullscreen}
-                        title="Toggle fullscreen"
-                        aria-label="Toggle fullscreen"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300 dark:hover:text-white"
-                    >
-                        ⛶
-                    </button>
+                        <button
+                            type="button"
+                            onClick={toggleFullscreen}
+                            title="Toggle fullscreen"
+                            aria-label="Toggle fullscreen"
+                            className="hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 transition-colors hover:bg-slate-100 sm:inline-flex dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300 dark:hover:text-white"
+                        >
+                            ⛶
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            {/* Treemap Canvas Area */}
-            <div
-                ref={canvasBoxRef}
-                className="relative flex-1 overflow-hidden bg-[#e7ecf3] dark:bg-[#07090d]"
-            >
-                {universe === "nse-live" && activeStocks.length === 0 && (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-sm font-bold text-slate-600 dark:text-slate-400">
-                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-                        <span>
-                            {wsStatus === "error"
-                                ? "Could not reach Yahoo Finance. Switch to S&P 500 demo or refresh."
-                                : "Fetching live NSE heatmap from Yahoo Finance..."}
-                        </span>
-                    </div>
-                )}
+            {/* Primary Content: Treemap Matrix OR Responsive Cards Grid */}
+            {viewMode === "matrix" ? (
+                <div
+                    ref={canvasBoxRef}
+                    className="relative flex-1 overflow-hidden bg-[#e7ecf3] dark:bg-[#07090d]"
+                >
+                    {universe === "nse-live" && activeStocks.length === 0 && (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center text-sm font-bold text-slate-600 dark:text-slate-400">
+                            <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                            <span>
+                                {wsStatus === "error"
+                                    ? "Could not reach Yahoo Finance. Switch to S&P 500 demo or refresh."
+                                    : "Fetching live NSE heatmap from Yahoo Finance..."}
+                            </span>
+                        </div>
+                    )}
 
-                {/* Grouped Sector Architectural Containers */}
-                {treemapLayout.sectorBoxes.map((box) => {
-                    const secPositive = box.avgSectorPct >= 0;
-                    return (
-                        <div
-                            key={box.sectorId}
-                            style={{
-                                left: box.x,
-                                top: box.y,
-                                width: box.width,
-                                height: box.height,
-                            }}
-                            className="absolute overflow-hidden rounded-lg border border-slate-300/80 bg-white/80 shadow-2xs dark:border-[#1e2636] dark:bg-[#0d1118]"
-                        >
-                            {box.width >= 60 && box.height >= 40 && (
-                                <button
-                                    type="button"
-                                    onClick={() => setZoomedSectorId(box.sectorId)}
-                                    className="flex h-[24px] w-full items-center justify-between gap-1 border-b border-slate-200/80 bg-slate-100/90 px-2 text-left transition-colors hover:bg-slate-200/80 dark:border-[#1b2230] dark:bg-[#131823] dark:hover:bg-[#1b2231]"
-                                >
-                                    <span className="truncate text-[10.5px] font-extrabold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                                        {box.sectorName}
-                                    </span>
-                                    <span className="flex shrink-0 items-center gap-1">
-                                        {box.width >= 118 && (
-                                            <span
-                                                className={`rounded px-1 py-0.2 font-mono text-[9.5px] font-extrabold tabular-nums ${
-                                                    secPositive
-                                                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                                                        : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
-                                                }`}
-                                            >
-                                                {secPositive ? "+" : ""}
-                                                {box.avgSectorPct.toFixed(1)}%
-                                            </span>
-                                        )}
-                                        <span className="text-[11px] font-bold text-slate-400">
-                                            ›
+                    {/* Grouped Sector Architectural Containers */}
+                    {treemapLayout.sectorBoxes.map((box) => {
+                        const secPositive = box.avgSectorPct >= 0;
+                        return (
+                            <div
+                                key={box.sectorId}
+                                style={{
+                                    left: box.x,
+                                    top: box.y,
+                                    width: box.width,
+                                    height: box.height,
+                                }}
+                                className="absolute overflow-hidden rounded-lg border border-slate-300/80 bg-white/80 shadow-2xs dark:border-[#1e2636] dark:bg-[#0d1118]"
+                            >
+                                {box.width >= 48 && box.height >= 36 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setZoomedSectorId(box.sectorId)}
+                                        className="flex h-[24px] w-full items-center justify-between gap-1 border-b border-slate-200/80 bg-slate-100/90 px-1.5 text-left transition-colors hover:bg-slate-200/80 sm:px-2 dark:border-[#1b2230] dark:bg-[#131823] dark:hover:bg-[#1b2231]"
+                                    >
+                                        <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-slate-900 sm:text-[10.5px] dark:text-slate-100">
+                                            {box.sectorName}
                                         </span>
+                                        <span className="flex shrink-0 items-center gap-1">
+                                            {box.width >= 108 && (
+                                                <span
+                                                    className={`rounded px-1 font-mono text-[9.5px] font-extrabold tabular-nums ${
+                                                        secPositive
+                                                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                                            : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
+                                                    }`}
+                                                >
+                                                    {secPositive ? "+" : ""}
+                                                    {box.avgSectorPct.toFixed(1)}%
+                                                </span>
+                                            )}
+                                            <span className="text-[11px] font-bold text-slate-400">
+                                                ›
+                                            </span>
+                                        </span>
+                                    </button>
+                                )}
+
+                                {box.tiles.map((node) =>
+                                    renderTile(
+                                        node.data.stock,
+                                        node.x,
+                                        node.y,
+                                        node.width,
+                                        node.height
+                                    )
+                                )}
+                            </div>
+                        );
+                    })}
+
+                    {/* Flat / Sector-Zoomed Tiles */}
+                    {treemapLayout.flatTiles.map((node) =>
+                        renderTile(node.data.stock, node.x, node.y, node.width, node.height)
+                    )}
+
+                    {/* Quant HUD Hover Tooltip (Desktop hover) */}
+                    {hoveredTile && (
+                        <div
+                            className="pointer-events-none absolute z-30 hidden w-64 rounded-xl border border-slate-200 bg-white/95 p-3.5 text-xs text-slate-900 shadow-2xl backdrop-blur-md md:block dark:border-[#2e3950] dark:bg-[#111622]/95 dark:text-slate-100"
+                            style={{
+                                left: Math.min(
+                                    Math.max(10, hoveredTile.x + 14),
+                                    Math.max(10, hoveredTile.containerW - 268)
+                                ),
+                                top: Math.min(
+                                    Math.max(10, hoveredTile.y + 14),
+                                    Math.max(10, hoveredTile.containerH - 190)
+                                ),
+                            }}
+                        >
+                            <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-[#232c3f]">
+                                <div className="flex items-center gap-2">
+                                    <span
+                                        style={{ backgroundColor: hoveredTile.stock.badgeColor }}
+                                        className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-extrabold text-white shadow-xs"
+                                    >
+                                        {hoveredTile.stock.symbol.slice(0, 2)}
                                     </span>
-                                </button>
-                            )}
+                                    <div>
+                                        <div className="font-display text-sm font-extrabold text-slate-950 dark:text-white">
+                                            {hoveredTile.stock.symbol}
+                                        </div>
+                                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            {hoveredTile.stock.sectorName}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="text-right font-mono tabular-nums">
+                                    <div className="text-sm font-extrabold text-slate-950 dark:text-white">
+                                        {isNse ? "₹" : "$"}
+                                        {hoveredTile.stock.price.toFixed(2)}
+                                    </div>
+                                    <div
+                                        className={`text-xs font-extrabold ${
+                                            hoveredTile.stock.changePercent >= 0
+                                                ? "text-emerald-700 dark:text-emerald-400"
+                                                : "text-rose-600 dark:text-rose-400"
+                                        }`}
+                                    >
+                                        {hoveredTile.stock.changePercent >= 0 ? "+" : ""}
+                                        {hoveredTile.stock.changePercent.toFixed(2)}%
+                                    </div>
+                                </div>
+                            </div>
 
-                            {box.tiles.map((node) =>
-                                renderTile(
-                                    node.data.stock,
-                                    node.x,
-                                    node.y,
-                                    node.width,
-                                    node.height
-                                )
-                            )}
-                        </div>
-                    );
-                })}
-
-                {/* Flat / Sector-Zoomed Tiles */}
-                {treemapLayout.flatTiles.map((node) =>
-                    renderTile(node.data.stock, node.x, node.y, node.width, node.height)
-                )}
-
-                {/* Quant HUD Hover Tooltip */}
-                {hoveredTile && (
-                    <div
-                        className="pointer-events-none absolute z-30 w-64 rounded-xl border border-slate-200 bg-white/95 p-3.5 text-xs text-slate-900 shadow-2xl backdrop-blur-md dark:border-[#2e3950] dark:bg-[#111622]/95 dark:text-slate-100"
-                        style={{
-                            left: Math.min(
-                                Math.max(10, hoveredTile.x + 14),
-                                Math.max(10, hoveredTile.containerW - 268)
-                            ),
-                            top: Math.min(
-                                Math.max(10, hoveredTile.y + 14),
-                                Math.max(10, hoveredTile.containerH - 190)
-                            ),
-                        }}
-                    >
-                        <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-[#232c3f]">
-                            <div className="flex items-center gap-2">
-                                <span
-                                    style={{ backgroundColor: hoveredTile.stock.badgeColor }}
-                                    className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-extrabold text-white shadow-xs"
-                                >
-                                    {hoveredTile.stock.symbol.slice(0, 2)}
+                            <div className="mt-2.5 grid grid-cols-2 gap-y-1.5 text-[11.5px] tabular-nums">
+                                <span className="font-bold text-slate-500 dark:text-slate-400">
+                                    Market Cap
                                 </span>
-                                <div>
-                                    <div className="font-display text-sm font-extrabold text-slate-950 dark:text-white">
-                                        {hoveredTile.stock.symbol}
-                                    </div>
-                                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        {hoveredTile.stock.sectorName}
-                                    </div>
-                                </div>
+                                <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
+                                    {isNse
+                                        ? `₹${inFmt.format(hoveredTile.stock.marketCap)} Cr`
+                                        : `$${usFmt.format(hoveredTile.stock.marketCap)}B`}
+                                </span>
+                                <span className="font-bold text-slate-500 dark:text-slate-400">
+                                    Turnover
+                                </span>
+                                <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
+                                    {isNse
+                                        ? `₹${inFmt.format(Math.round(hoveredTile.stock.turnover))} Cr`
+                                        : `$${usFmt.format(Math.round(hoveredTile.stock.turnover))}M`}
+                                </span>
+                                <span className="font-bold text-slate-500 dark:text-slate-400">
+                                    Volume
+                                </span>
+                                <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
+                                    {formatCompactNumber(hoveredTile.stock.volume, isNse)}
+                                </span>
+                                <span className="font-bold text-slate-500 dark:text-slate-400">
+                                    Rel. Volume
+                                </span>
+                                <span className="text-right font-mono font-extrabold text-amber-600 dark:text-amber-400">
+                                    {hoveredTile.stock.rvol.toFixed(2)}x
+                                </span>
                             </div>
-                            <div className="text-right font-mono tabular-nums">
-                                <div className="text-sm font-extrabold text-slate-950 dark:text-white">
-                                    {isNse ? "₹" : "$"}
-                                    {hoveredTile.stock.price.toFixed(2)}
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <div className="flex-1 space-y-5 overflow-y-auto bg-[#eef2f7] p-3 sm:p-5 dark:bg-[#07090d]">
+                    {cardsGroupedBySector.map((group) => (
+                        <div
+                            key={group.sectorId}
+                            className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4 dark:border-[#1e2636] dark:bg-[#0d1118]"
+                        >
+                            <div className="mb-3 flex items-center justify-between gap-2">
+                                <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 sm:text-sm dark:text-white">
+                                    {group.sectorName}
+                                </h3>
+                                {!zoomedSectorId && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setZoomedSectorId(group.sectorId)}
+                                        className="font-mono text-[11px] font-extrabold text-emerald-700 hover:underline dark:text-emerald-400"
+                                    >
+                                        Filter Sector ›
+                                    </button>
+                                )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                                {group.stocks.map((st) => {
+                                    const tileColors =
+                                        colorBy === "performance"
+                                            ? getPerformanceTileColors(st.changePercent, isDark)
+                                            : getRvolTileColors(st.rvol, st.changePercent, isDark);
+                                    return (
+                                        <button
+                                            key={st.id}
+                                            type="button"
+                                            onClick={() => setSelectedStock(st)}
+                                            style={{
+                                                backgroundColor: tileColors.bg,
+                                                color: tileColors.fg,
+                                            }}
+                                            className="flex flex-col justify-between rounded-lg p-2.5 text-left transition-transform active:scale-98"
+                                        >
+                                            <div className="flex items-center justify-between gap-1">
+                                                <span className="font-display truncate text-xs font-extrabold">
+                                                    {st.symbol}
+                                                </span>
+                                                <span className="font-mono text-[10px] font-bold opacity-85">
+                                                    {st.rvol.toFixed(1)}x
+                                                </span>
+                                            </div>
+                                            <div className="mt-2 flex items-baseline justify-between gap-1 font-mono tabular-nums">
+                                                <span className="text-xs font-extrabold">
+                                                    {st.changePercent >= 0 ? "+" : ""}
+                                                    {st.changePercent.toFixed(2)}%
+                                                </span>
+                                                <span
+                                                    style={{ color: tileColors.mutedFg }}
+                                                    className="text-[10.5px] font-bold"
+                                                >
+                                                    {isNse ? "₹" : "$"}
+                                                    {st.price.toFixed(0)}
+                                                </span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {/* Tap/Click Selected Stock Inspector Bar (Essential for mobile & quick audit) */}
+            {selectedStock && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:px-5 dark:border-[#1e2636] dark:bg-[#111622]">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-2">
+                            <span
+                                style={{ backgroundColor: selectedStock.badgeColor }}
+                                className="flex h-7 w-7 items-center justify-center rounded-lg font-mono text-[10px] font-extrabold text-white"
+                            >
+                                {selectedStock.symbol.slice(0, 2)}
+                            </span>
+                            <div>
+                                <div className="font-display text-sm font-extrabold text-slate-950 dark:text-white">
+                                    {selectedStock.symbol}
                                 </div>
-                                <div
-                                    className={`text-xs font-extrabold ${
-                                        hoveredTile.stock.changePercent >= 0
-                                            ? "text-emerald-700 dark:text-emerald-400"
-                                            : "text-rose-600 dark:text-rose-400"
-                                    }`}
-                                >
-                                    {hoveredTile.stock.changePercent >= 0 ? "+" : ""}
-                                    {hoveredTile.stock.changePercent.toFixed(2)}%
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    {selectedStock.sectorName}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="mt-2.5 grid grid-cols-2 gap-y-1.5 text-[11.5px] tabular-nums">
-                            <span className="font-bold text-slate-500 dark:text-slate-400">
-                                Market Cap
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
+                            <span className="font-extrabold text-slate-950 dark:text-white">
+                                {isNse ? "₹" : "$"}
+                                {selectedStock.price.toFixed(2)}
                             </span>
-                            <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
+                            <span
+                                className={`font-extrabold ${
+                                    selectedStock.changePercent >= 0
+                                        ? "text-emerald-700 dark:text-emerald-400"
+                                        : "text-rose-600 dark:text-rose-400"
+                                }`}
+                            >
+                                {selectedStock.changePercent >= 0 ? "+" : ""}
+                                {selectedStock.changePercent.toFixed(2)}%
+                            </span>
+                            <span className="font-bold text-slate-600 dark:text-slate-300">
+                                Cap:{" "}
                                 {isNse
-                                    ? `₹${inFmt.format(hoveredTile.stock.marketCap)} Cr`
-                                    : `$${usFmt.format(hoveredTile.stock.marketCap)}B`}
+                                    ? `₹${inFmt.format(selectedStock.marketCap)} Cr`
+                                    : `$${usFmt.format(selectedStock.marketCap)}B`}
                             </span>
-                            <span className="font-bold text-slate-500 dark:text-slate-400">
-                                Turnover
-                            </span>
-                            <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
+                            <span className="hidden font-bold text-slate-600 sm:inline dark:text-slate-300">
+                                Turn:{" "}
                                 {isNse
-                                    ? `₹${inFmt.format(Math.round(hoveredTile.stock.turnover))} Cr`
-                                    : `$${usFmt.format(Math.round(hoveredTile.stock.turnover))}M`}
+                                    ? `₹${inFmt.format(Math.round(selectedStock.turnover))} Cr`
+                                    : `$${usFmt.format(Math.round(selectedStock.turnover))}M`}
                             </span>
-                            <span className="font-bold text-slate-500 dark:text-slate-400">
-                                Volume
-                            </span>
-                            <span className="text-right font-mono font-extrabold text-slate-950 dark:text-white">
-                                {formatCompactNumber(hoveredTile.stock.volume, isNse)}
-                            </span>
-                            <span className="font-bold text-slate-500 dark:text-slate-400">
-                                Rel. Volume
-                            </span>
-                            <span className="text-right font-mono font-extrabold text-amber-600 dark:text-amber-400">
-                                {hoveredTile.stock.rvol.toFixed(2)}x
+                            <span className="font-bold text-amber-700 dark:text-amber-400">
+                                RVOL {selectedStock.rvol.toFixed(2)}x
                             </span>
                         </div>
                     </div>
-                )}
-            </div>
+
+                    <div className="flex items-center gap-2">
+                        {groupBy === "sector" && !zoomedSectorId && (
+                            <button
+                                type="button"
+                                onClick={() => setZoomedSectorId(selectedStock.sectorId)}
+                                className="rounded-lg bg-slate-950 px-2.5 py-1 text-[11px] font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                            >
+                                Zoom {selectedStock.sectorName} ›
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => setSelectedStock(null)}
+                            aria-label="Close inspector"
+                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-extrabold text-slate-600 hover:text-slate-950 dark:border-[#2a3449] dark:bg-[#171e2c] dark:text-slate-300"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

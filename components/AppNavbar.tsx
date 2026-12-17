@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 
 const NAV_ITEMS = [
-    { href: "/", label: "Overview" },
-    { href: "/heatmap", label: "Market Heatmap" },
-    { href: "/money-flow", label: "Money Flow" },
+    { href: "/", label: "Overview", mobileLabel: "Overview" },
+    { href: "/heatmap", label: "Market Heatmap", mobileLabel: "Heatmap" },
+    { href: "/money-flow", label: "Money Flow", mobileLabel: "Money Flow" },
 ];
 
 function SunIcon({ className }: { className?: string }) {
@@ -44,11 +44,11 @@ export default function AppNavbar() {
     const { isDark, toggleTheme } = useTheme();
 
     return (
-        <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-[#222a3a] dark:bg-[#090c12]/90">
-            <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+        <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-[#222a3a] dark:bg-[#090c12]/95">
+            <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
                 {/* Brand Mark */}
-                <Link href="/" className="group flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 text-emerald-400 shadow-sm ring-1 ring-slate-900/10 transition-transform group-hover:scale-105 dark:bg-emerald-500 dark:text-slate-950 dark:ring-emerald-400/30">
+                <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-950 text-emerald-400 shadow-sm ring-1 ring-slate-900/10 transition-transform group-hover:scale-105 dark:bg-emerald-500 dark:text-slate-950 dark:ring-emerald-400/30">
                         <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
                             <path
                                 d="M3 13.5L7.5 9l3.2 3.2L17 5.5"
@@ -66,18 +66,21 @@ export default function AppNavbar() {
                             />
                         </svg>
                     </span>
-                    <div className="flex items-baseline gap-2">
-                        <span className="font-display text-base font-extrabold tracking-tight text-slate-950 dark:text-white">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                        <span className="font-display truncate text-sm font-extrabold tracking-tight text-slate-950 sm:text-base dark:text-white">
                             TRADE<span className="text-emerald-600 dark:text-emerald-400">MASTER</span>
                         </span>
-                        <span className="hidden rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600 sm:inline-block dark:border-[#283144] dark:bg-[#141923] dark:text-slate-400">
+                        <span className="hidden rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600 lg:inline-block dark:border-[#283144] dark:bg-[#141923] dark:text-slate-400">
                             NSE DESK
                         </span>
                     </div>
                 </Link>
 
-                {/* Primary Route Navigation */}
-                <nav aria-label="Primary" className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1 dark:border-[#222a3a] dark:bg-[#111620]">
+                {/* Desktop / Tablet Primary Route Navigation */}
+                <nav
+                    aria-label="Primary"
+                    className="hidden items-center gap-1 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1 md:flex dark:border-[#222a3a] dark:bg-[#111620]"
+                >
                     {NAV_ITEMS.map((item) => {
                         const active =
                             item.href === "/"
@@ -88,7 +91,7 @@ export default function AppNavbar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`rounded-lg px-3 py-1.5 text-xs font-bold tracking-tight transition-all sm:px-3.5 sm:text-[13px] ${
+                                className={`rounded-lg px-3.5 py-1.5 text-[13px] font-bold tracking-tight transition-all ${
                                     active
                                         ? "bg-white text-slate-950 shadow-sm ring-1 ring-slate-200/80 dark:bg-[#1e2636] dark:text-white dark:ring-[#303a4f]"
                                         : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
@@ -101,10 +104,11 @@ export default function AppNavbar() {
                 </nav>
 
                 {/* Right Controls: Live Indicator + Theme Toggle */}
-                <div className="flex items-center gap-2">
-                    <div className="hidden items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 md:flex dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-extrabold text-emerald-800 sm:px-2.5 sm:text-[11px] dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>YAHOO WS</span>
+                        <span className="hidden sm:inline">YAHOO WS</span>
+                        <span className="sm:hidden">LIVE</span>
                     </div>
 
                     <button
@@ -112,7 +116,7 @@ export default function AppNavbar() {
                         onClick={toggleTheme}
                         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
                         title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                        className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 dark:border-[#263042] dark:bg-[#131822] dark:text-slate-100 dark:hover:bg-[#1b2230]"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 sm:h-9 sm:gap-2 sm:px-3 dark:border-[#263042] dark:bg-[#131822] dark:text-slate-100 dark:hover:bg-[#1b2230]"
                     >
                         {isDark ? (
                             <>
@@ -128,6 +132,33 @@ export default function AppNavbar() {
                     </button>
                 </div>
             </div>
+
+            {/* Mobile Sub-Navigation Bar (< md) */}
+            <nav
+                aria-label="Mobile navigation"
+                className="grid grid-cols-3 gap-1 border-t border-slate-200/80 bg-slate-50/90 px-2 py-1.5 md:hidden dark:border-[#1c2434] dark:bg-[#0c1017]"
+            >
+                {NAV_ITEMS.map((item) => {
+                    const active =
+                        item.href === "/"
+                            ? pathname === "/"
+                            : pathname?.startsWith(item.href);
+
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            className={`rounded-lg py-1.5 text-center text-xs font-extrabold tracking-tight transition-all ${
+                                active
+                                    ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
+                                    : "text-slate-600 hover:bg-slate-200/60 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-[#171e2b] dark:hover:text-white"
+                            }`}
+                        >
+                            {item.mobileLabel}
+                        </Link>
+                    );
+                })}
+            </nav>
         </header>
     );
 }
