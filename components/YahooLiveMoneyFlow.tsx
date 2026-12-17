@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import MoneyFlowChart from "@/components/MoneyFlowChart";
+import TerminalLoader from "@/components/TerminalLoader";
 import {
     MONEY_FLOW_SAMPLE_DATA,
     type SectorFlowItem,
@@ -433,34 +434,43 @@ export default function YahooLiveMoneyFlow() {
             </section>
 
             {/* Primary Sankey Flow Canvas */}
-            {showingLive && liveFlow ? (
-                <MoneyFlowChart
-                    sectors={liveFlow.sectors}
-                    stocks={liveFlow.stocks}
-                    totalInflow={liveFlow.totalInflow}
-                    totalOutflow={liveFlow.totalOutflow}
-                    badgeLabel={wsStatus === "connected" ? "Live WS" : "Live Snapshot"}
-                    statusText={statusMeta.text}
-                    statusDotClass={statusMeta.dot}
-                    onBadgeClick={toggleMode}
-                    animateParticles={animateParticles}
-                    footerNote={`Yahoo Finance · ${NSE_FLOW_UNIVERSE.length} NSE`}
-                />
-            ) : (
-                <MoneyFlowChart
-                    sectors={MONEY_FLOW_SAMPLE_DATA.sectors}
-                    stocks={MONEY_FLOW_SAMPLE_DATA.stocks}
-                    links={MONEY_FLOW_SAMPLE_DATA.links}
-                    totalInflow={MONEY_FLOW_SAMPLE_DATA.totalInflow}
-                    totalOutflow={MONEY_FLOW_SAMPLE_DATA.totalOutflow}
-                    badgeLabel="Example"
-                    statusText={mode === "live" ? statusMeta.text : undefined}
-                    statusDotClass={mode === "live" ? statusMeta.dot : undefined}
-                    onBadgeClick={toggleMode}
-                    animateParticles={animateParticles}
-                    footerNote="Example data"
-                />
-            )}
+            <div className="relative">
+                {mode === "live" && wsStatus === "loading" && !liveFlow && (
+                    <TerminalLoader
+                        variant="overlay"
+                        title="Streaming NSE Capital Flow"
+                        subtitle="Fetching 45 Equities · Yahoo Finance"
+                    />
+                )}
+                {showingLive && liveFlow ? (
+                    <MoneyFlowChart
+                        sectors={liveFlow.sectors}
+                        stocks={liveFlow.stocks}
+                        totalInflow={liveFlow.totalInflow}
+                        totalOutflow={liveFlow.totalOutflow}
+                        badgeLabel={wsStatus === "connected" ? "Live WS" : "Live Snapshot"}
+                        statusText={statusMeta.text}
+                        statusDotClass={statusMeta.dot}
+                        onBadgeClick={toggleMode}
+                        animateParticles={animateParticles}
+                        footerNote={`Yahoo Finance · ${NSE_FLOW_UNIVERSE.length} NSE`}
+                    />
+                ) : (
+                    <MoneyFlowChart
+                        sectors={MONEY_FLOW_SAMPLE_DATA.sectors}
+                        stocks={MONEY_FLOW_SAMPLE_DATA.stocks}
+                        links={MONEY_FLOW_SAMPLE_DATA.links}
+                        totalInflow={MONEY_FLOW_SAMPLE_DATA.totalInflow}
+                        totalOutflow={MONEY_FLOW_SAMPLE_DATA.totalOutflow}
+                        badgeLabel="Example"
+                        statusText={mode === "live" ? statusMeta.text : undefined}
+                        statusDotClass={mode === "live" ? statusMeta.dot : undefined}
+                        onBadgeClick={toggleMode}
+                        animateParticles={animateParticles}
+                        footerNote="Example data"
+                    />
+                )}
+            </div>
 
             {/* Bottom Flow Leaders & Sector Net Breakdown */}
             <section className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">

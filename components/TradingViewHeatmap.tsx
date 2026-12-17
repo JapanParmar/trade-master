@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import TerminalLoader from "@/components/TerminalLoader";
 import { useTheme } from "@/components/ThemeProvider";
 import {
     NSE_MARKET_CAP_CR,
@@ -1246,14 +1247,25 @@ export default function TradingViewHeatmap() {
                     className="relative flex-1 overflow-hidden bg-[#e7ecf3] dark:bg-[#07090d]"
                 >
                     {universe === "nse-live" && activeStocks.length === 0 && (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center text-sm font-bold text-slate-600 dark:text-slate-400">
-                            <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-                            <span>
-                                {wsStatus === "error"
-                                    ? "Could not reach Yahoo Finance. Switch to S&P 500 demo or refresh."
-                                    : "Fetching live NSE heatmap from Yahoo Finance..."}
-                            </span>
-                        </div>
+                        wsStatus === "error" ? (
+                            <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center">
+                                <span className="font-display text-sm font-extrabold text-rose-600 dark:text-rose-400">
+                                    Could not reach Yahoo Finance live feed.
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setUniverse("sp500-demo")}
+                                    className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                                >
+                                    Switch to S&amp;P 500 Demo
+                                </button>
+                            </div>
+                        ) : (
+                            <TerminalLoader
+                                title="Fetching Live NSE Heatmap"
+                                subtitle="45 Constituents · Yahoo Finance Stream"
+                            />
+                        )
                     )}
 
                     {/* Grouped Sector Architectural Containers */}
@@ -1402,6 +1414,12 @@ export default function TradingViewHeatmap() {
                 </div>
             ) : (
                 <div className="flex-1 space-y-5 overflow-y-auto bg-[#eef2f7] p-3 sm:p-5 dark:bg-[#07090d]">
+                    {universe === "nse-live" && activeStocks.length === 0 && (
+                        <TerminalLoader
+                            title="Fetching Live NSE Heatmap"
+                            subtitle="45 Constituents · Yahoo Finance Stream"
+                        />
+                    )}
                     {cardsGroupedBySector.map((group) => (
                         <div
                             key={group.sectorId}

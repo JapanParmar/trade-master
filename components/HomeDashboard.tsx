@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import TerminalLoader from "@/components/TerminalLoader";
 import { MONEY_FLOW_SAMPLE_DATA } from "@/data/moneyFlowData";
 import {
     NSE_FLOW_UNIVERSE,
@@ -263,32 +264,30 @@ export default function HomeDashboard() {
                                         Live Desk Pulse
                                     </h2>
                                 </div>
-                                <span
-                                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold ${
-                                        feedState === "live"
-                                            ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-                                            : feedState === "loading"
-                                              ? "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
-                                              : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
-                                    }`}
-                                >
+                                {feedState === "loading" ? (
+                                    <TerminalLoader variant="inline" title="SYNCING NSE..." />
+                                ) : (
                                     <span
-                                        className={`h-1.5 w-1.5 rounded-full ${
+                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold ${
                                             feedState === "live"
-                                                ? "bg-emerald-500 animate-pulse"
-                                                : feedState === "loading"
-                                                  ? "bg-sky-500 animate-pulse"
-                                                  : "bg-amber-500"
+                                                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                                : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
                                         }`}
-                                    />
-                                    {feedState === "live"
-                                        ? updatedLabel
-                                            ? `LIVE · ${updatedLabel}`
-                                            : "LIVE SNAPSHOT"
-                                        : feedState === "loading"
-                                          ? "SYNCING..."
-                                          : "SAMPLE MODE"}
-                                </span>
+                                    >
+                                        <span
+                                            className={`h-1.5 w-1.5 rounded-full ${
+                                                feedState === "live"
+                                                    ? "bg-emerald-500 animate-pulse"
+                                                    : "bg-amber-500"
+                                            }`}
+                                        />
+                                        {feedState === "live"
+                                            ? updatedLabel
+                                                ? `LIVE · ${updatedLabel}`
+                                                : "LIVE SNAPSHOT"
+                                            : "SAMPLE MODE"}
+                                    </span>
+                                )}
                             </div>
 
                             {/* Advancers vs Decliners Meter */}
