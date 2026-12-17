@@ -2,8 +2,8 @@ import YahooLiveMoneyFlow from "@/components/YahooLiveMoneyFlow";
 
 export default function MoneyFlowPage() {
     return (
-        <main className="min-h-screen w-full bg-[#f6f7f9] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-[1280px]">
+        <main className="flex-1 w-full bg-[var(--bg-canvas)] px-3 py-5 text-[var(--text-primary)] sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-[1440px]">
                 <YahooLiveMoneyFlow />
             </div>
         </main>

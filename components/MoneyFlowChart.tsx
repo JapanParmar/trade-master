@@ -15,6 +15,7 @@ import {
     type SankeyLink,
     type SankeyNode,
 } from "d3-sankey";
+import { useTheme } from "@/components/ThemeProvider";
 import {
     HUB_INFLOW_ID,
     HUB_OUTFLOW_ID,
@@ -171,8 +172,10 @@ const STOCK_VALUE_X = 1170;
 const CHART_TOP = 24;
 const CHART_BOTTOM = 618;
 
-const INFLOW_COLOR = "#16803d";
-const OUTFLOW_COLOR = "#dc2626";
+const INFLOW_COLOR_LIGHT = "#059669";
+const OUTFLOW_COLOR_LIGHT = "#dc2626";
+const INFLOW_COLOR_DARK = "#10b981";
+const OUTFLOW_COLOR_DARK = "#f43f5e";
 
 /* -------------------------------------------------------------------------- */
 /*                                Formatting                                  */
@@ -371,6 +374,16 @@ export default function MoneyFlowChart({
     animateParticles = true,
     className = "",
 }: MoneyFlowChartProps) {
+    const { isDark } = useTheme();
+    const inflowColor = isDark ? INFLOW_COLOR_DARK : INFLOW_COLOR_LIGHT;
+    const outflowColor = isDark ? OUTFLOW_COLOR_DARK : OUTFLOW_COLOR_LIGHT;
+    const svgTextPrimary = isDark ? "#f8fafc" : "#0a0f1a";
+    const svgTextSecondary = isDark ? "#cbd5e1" : "#334155";
+    const svgTextMuted = isDark ? "#94a3b8" : "#64748b";
+    const svgHaloStroke = isDark ? "#0d1118" : "#ffffff";
+    const surgeDotCore = isDark ? "#fbbf24" : "#b45309";
+    const surgeDotGlow = isDark ? "rgba(251, 191, 36, 0.35)" : "rgba(217, 119, 6, 0.28)";
+
     const uid = useId().replace(/:/g, "");
     const containerRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1105,23 +1118,35 @@ export default function MoneyFlowChart({
                 ctx.translate(px, py);
                 ctx.rotate(angle);
 
-                // Soft glowing halo: warm amber-brown surge bloom matching screenshot
+                // Soft glowing halo: warm amber-brown surge bloom matching theme
                 if (link.surge) {
-                    const glowR = p.radius * 5.2;
+                    const glowR = p.radius * 5.4;
                     const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
-                    grad.addColorStop(0, "rgba(217, 119, 6, 0.36)");
-                    grad.addColorStop(0.45, "rgba(234, 88, 12, 0.16)");
+                    grad.addColorStop(
+                        0,
+                        isDark ? "rgba(251, 191, 36, 0.45)" : "rgba(217, 119, 6, 0.38)"
+                    );
+                    grad.addColorStop(
+                        0.45,
+                        isDark ? "rgba(245, 158, 11, 0.22)" : "rgba(234, 88, 12, 0.16)"
+                    );
                     grad.addColorStop(1, "rgba(245, 158, 11, 0)");
                     ctx.fillStyle = grad;
                     ctx.beginPath();
                     ctx.arc(0, 0, glowR, 0, Math.PI * 2);
                     ctx.fill();
                 } else {
-                    const glowR = p.radius * 2.4;
+                    const glowR = p.radius * 2.6;
                     const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
                     grad.addColorStop(
                         0,
-                        isInflow ? "rgba(21, 128, 61, 0.28)" : "rgba(220, 38, 38, 0.24)"
+                        isInflow
+                            ? isDark
+                                ? "rgba(16, 185, 129, 0.38)"
+                                : "rgba(21, 128, 61, 0.28)"
+                            : isDark
+                              ? "rgba(244, 63, 94, 0.34)"
+                              : "rgba(220, 38, 38, 0.24)"
                     );
                     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
                     ctx.fillStyle = grad;
@@ -1132,14 +1157,18 @@ export default function MoneyFlowChart({
 
                 // Subtle trailing wake behind the droplet
                 ctx.fillStyle = isInflow
-                    ? "rgba(20, 83, 45, 0.24)"
-                    : "rgba(185, 28, 28, 0.22)";
+                    ? isDark
+                        ? "rgba(52, 211, 153, 0.35)"
+                        : "rgba(20, 83, 45, 0.24)"
+                    : isDark
+                      ? "rgba(251, 113, 133, 0.34)"
+                      : "rgba(185, 28, 28, 0.22)";
                 ctx.beginPath();
                 ctx.ellipse(
                     -p.radius * 1.1,
                     0,
-                    p.radius * 1.6,
-                    p.radius * 0.65,
+                    p.radius * 1.65,
+                    p.radius * 0.68,
                     0,
                     0,
                     Math.PI * 2
@@ -1147,7 +1176,13 @@ export default function MoneyFlowChart({
                 ctx.fill();
 
                 // Crisp glowing orb core
-                ctx.fillStyle = isInflow ? "#14532d" : "#b91c1c";
+                ctx.fillStyle = isInflow
+                    ? isDark
+                        ? "#34d399"
+                        : "#065f46"
+                    : isDark
+                      ? "#fb7185"
+                      : "#b91c1c";
                 ctx.beginPath();
                 ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
                 ctx.fill();
@@ -1165,7 +1200,7 @@ export default function MoneyFlowChart({
         return () => {
             cancelAnimationFrame(rafId);
         };
-    }, [layout.computedLinks, animateParticles, isCollapsed, isLinkHighlighted]);
+    }, [layout.computedLinks, animateParticles, isCollapsed, isLinkHighlighted, isDark]);
 
     /* ------------------------------------------------------------------------ */
     /*                           Tooltip Positioning                            */
@@ -1200,37 +1235,39 @@ export default function MoneyFlowChart({
         <section
             ref={containerRef}
             aria-label={title}
-            className={`relative w-full rounded-[20px] border border-slate-200/80 bg-white shadow-[0_2px_16px_-4px_rgba(15,23,42,0.05)] ${className}`}
+            className={`relative w-full rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118] ${className}`}
         >
-            {/* Seamless Header & Legend (matches reference single-surface card) */}
-            <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-1 sm:px-7">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                    <div className="flex items-center gap-2 text-slate-900">
-                        <FlowWaveIcon className="h-4 w-5 text-slate-500" />
-                        <h2 className="text-[15px] font-medium tracking-tight text-slate-800">
+            {/* Header & Legend */}
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3.5 sm:px-7 dark:border-[#1c2434]">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <div className="flex items-center gap-2.5 text-slate-950 dark:text-white">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
+                            <FlowWaveIcon className="h-4 w-4" />
+                        </span>
+                        <h2 className="font-display text-base font-extrabold tracking-tight text-slate-950 dark:text-white">
                             {title}
                         </h2>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12.5px] text-slate-500">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <span>Thickness = ₹ flow</span>
-                        <span>Speed = volume intensity</span>
-                        <span className="inline-flex items-center gap-1">
+                        <span>Speed = RVOL</span>
+                        <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
                             <span className="relative inline-flex h-2.5 w-2.5 items-center justify-center">
-                                <span className="absolute inset-0 rounded-full bg-amber-500/45 blur-[2px]" />
-                                <span className="relative h-2 w-2 rounded-full bg-[#b45309]" />
+                                <span className="absolute inset-0 rounded-full bg-amber-500/50 blur-[2px]" />
+                                <span className="relative h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400" />
                             </span>
-                            <SurgeBoltIcon className="h-3 w-3 text-[#d97706]" />
+                            <SurgeBoltIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                             <span>Glow = surge</span>
                         </span>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                     {statusText && (
-                        <span className="hidden items-center gap-1.5 text-[11.5px] text-slate-500 sm:inline-flex">
+                        <span className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-700 sm:inline-flex dark:border-[#242e42] dark:bg-[#131924] dark:text-slate-300">
                             {statusDotClass && (
-                                <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass}`} />
+                                <span className={`h-2 w-2 rounded-full ${statusDotClass}`} />
                             )}
                             <span>{statusText}</span>
                         </span>
@@ -1241,14 +1278,14 @@ export default function MoneyFlowChart({
                             <button
                                 type="button"
                                 onClick={onBadgeClick}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#ead8ba] bg-[#fdf6ea] px-2.5 py-1 text-[12.5px] font-medium text-[#9a6725] transition-colors hover:bg-[#faecd5]"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                             >
-                                <FlaskIcon className="h-3.5 w-3.5 text-[#9a6725]" />
+                                <FlaskIcon className="h-3.5 w-3.5" />
                                 {badgeLabel}
                             </button>
                         ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#ead8ba] bg-[#fdf6ea] px-2.5 py-1 text-[12.5px] font-medium text-[#9a6725]">
-                                <FlaskIcon className="h-3.5 w-3.5 text-[#9a6725]" />
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
+                                <FlaskIcon className="h-3.5 w-3.5" />
                                 {badgeLabel}
                             </span>
                         ))}
@@ -1257,7 +1294,7 @@ export default function MoneyFlowChart({
                         onClick={() => setIsCollapsed((prev) => !prev)}
                         aria-expanded={!isCollapsed}
                         title={isCollapsed ? "Expand money flow" : "Collapse money flow"}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:border-[#242e42] dark:text-slate-400 dark:hover:bg-[#1a2232] dark:hover:text-white"
                     >
                         <PanelToggleIcon collapsed={isCollapsed} className="h-4 w-4" />
                     </button>
@@ -1310,9 +1347,21 @@ export default function MoneyFlowChart({
                                     x2="100%"
                                     y2="0%"
                                 >
-                                    <stop offset="0%" stopColor="#16a34a" stopOpacity="0.14" />
-                                    <stop offset="50%" stopColor="#22c55e" stopOpacity="0.12" />
-                                    <stop offset="100%" stopColor="#15803d" stopOpacity="0.19" />
+                                    <stop
+                                        offset="0%"
+                                        stopColor={isDark ? "#10b981" : "#16a34a"}
+                                        stopOpacity={isDark ? "0.24" : "0.15"}
+                                    />
+                                    <stop
+                                        offset="50%"
+                                        stopColor={isDark ? "#34d399" : "#22c55e"}
+                                        stopOpacity={isDark ? "0.20" : "0.13"}
+                                    />
+                                    <stop
+                                        offset="100%"
+                                        stopColor={isDark ? "#059669" : "#15803d"}
+                                        stopOpacity={isDark ? "0.28" : "0.20"}
+                                    />
                                 </linearGradient>
 
                                 <linearGradient
@@ -1322,9 +1371,21 @@ export default function MoneyFlowChart({
                                     x2="100%"
                                     y2="0%"
                                 >
-                                    <stop offset="0%" stopColor="#ef4444" stopOpacity="0.18" />
-                                    <stop offset="50%" stopColor="#f87171" stopOpacity="0.14" />
-                                    <stop offset="100%" stopColor="#dc2626" stopOpacity="0.22" />
+                                    <stop
+                                        offset="0%"
+                                        stopColor={isDark ? "#f43f5e" : "#ef4444"}
+                                        stopOpacity={isDark ? "0.25" : "0.18"}
+                                    />
+                                    <stop
+                                        offset="50%"
+                                        stopColor={isDark ? "#fb7185" : "#f87171"}
+                                        stopOpacity={isDark ? "0.20" : "0.14"}
+                                    />
+                                    <stop
+                                        offset="100%"
+                                        stopColor={isDark ? "#e11d48" : "#dc2626"}
+                                        stopOpacity={isDark ? "0.28" : "0.22"}
+                                    />
                                 </linearGradient>
                             </defs>
 
@@ -1363,7 +1424,11 @@ export default function MoneyFlowChart({
                                                 <path
                                                     d={link.pathD}
                                                     fill="none"
-                                                    stroke="rgba(234, 88, 12, 0.11)"
+                                                    stroke={
+                                                        isDark
+                                                            ? "rgba(251, 191, 36, 0.18)"
+                                                            : "rgba(234, 88, 12, 0.12)"
+                                                    }
                                                     strokeWidth={link.strokeWidth + 6}
                                                     filter={`url(#${uid}-surge-glow)`}
                                                 />
@@ -1376,10 +1441,14 @@ export default function MoneyFlowChart({
                                                     fill="none"
                                                     stroke={
                                                         isInflow
-                                                            ? "rgba(21, 128, 61, 0.28)"
-                                                            : "rgba(220, 38, 38, 0.28)"
+                                                            ? isDark
+                                                                ? "rgba(52, 211, 153, 0.42)"
+                                                                : "rgba(21, 128, 61, 0.28)"
+                                                            : isDark
+                                                              ? "rgba(251, 113, 133, 0.42)"
+                                                              : "rgba(220, 38, 38, 0.28)"
                                                     }
-                                                    strokeWidth={link.strokeWidth + 1.5}
+                                                    strokeWidth={link.strokeWidth + 2}
                                                 />
                                             )}
 
@@ -1411,7 +1480,7 @@ export default function MoneyFlowChart({
                                     width={HUB_WIDTH}
                                     height={Math.max(16, layout.hubInY1 - layout.hubInY0)}
                                     rx={5}
-                                    fill={INFLOW_COLOR}
+                                    fill={inflowColor}
                                     className="cursor-pointer transition-opacity duration-200"
                                     style={{
                                         opacity:
@@ -1435,7 +1504,7 @@ export default function MoneyFlowChart({
                                     width={HUB_WIDTH}
                                     height={Math.max(16, layout.hubOutY1 - layout.hubOutY0)}
                                     rx={5}
-                                    fill={OUTFLOW_COLOR}
+                                    fill={outflowColor}
                                     className="cursor-pointer transition-opacity duration-200"
                                     style={{
                                         opacity:
@@ -1475,7 +1544,7 @@ export default function MoneyFlowChart({
                                                 key={sector.id}
                                                 className="cursor-pointer"
                                                 style={{
-                                                    opacity: hoverTarget ? (highlighted ? 1 : 0.35) : 1,
+                                                    opacity: hoverTarget ? (highlighted ? 1 : 0.32) : 1,
                                                     transition: "opacity 180ms ease",
                                                 }}
                                                 onMouseMove={(e) =>
@@ -1500,26 +1569,26 @@ export default function MoneyFlowChart({
                                                         <circle
                                                             cx={SECTOR_SURGE_X}
                                                             cy={centerY - 2.6}
-                                                            r={3.2}
-                                                            fill="rgba(217, 119, 6, 0.28)"
+                                                            r={3.4}
+                                                            fill={surgeDotGlow}
                                                         />
                                                         <circle
                                                             cx={SECTOR_SURGE_X}
                                                             cy={centerY - 2.6}
-                                                            r={1.9}
-                                                            fill="#b45309"
+                                                            r={2.0}
+                                                            fill={surgeDotCore}
                                                         />
                                                         <circle
                                                             cx={SECTOR_SURGE_X}
                                                             cy={centerY + 3.2}
-                                                            r={3.2}
-                                                            fill="rgba(217, 119, 6, 0.28)"
+                                                            r={3.4}
+                                                            fill={surgeDotGlow}
                                                         />
                                                         <circle
                                                             cx={SECTOR_SURGE_X}
                                                             cy={centerY + 3.2}
-                                                            r={1.9}
-                                                            fill="#b45309"
+                                                            r={2.0}
+                                                            fill={surgeDotCore}
                                                         />
                                                     </g>
                                                 )}
@@ -1529,9 +1598,9 @@ export default function MoneyFlowChart({
                                                     x={SECTOR_LABEL_X}
                                                     y={centerY + 4}
                                                     textAnchor="end"
-                                                    fill="#1e293b"
-                                                    fontSize="12"
-                                                    fontWeight="500"
+                                                    fill={svgTextPrimary}
+                                                    fontSize="12.5"
+                                                    fontWeight="700"
                                                 >
                                                     {sector.name}
                                                 </text>
@@ -1543,20 +1612,20 @@ export default function MoneyFlowChart({
                                                             x={SECTOR_BAR_X}
                                                             y={inBarY}
                                                             width={inBarWidth}
-                                                            height={5}
-                                                            rx={2.5}
-                                                            fill={INFLOW_COLOR}
+                                                            height={5.5}
+                                                            rx={2.75}
+                                                            fill={inflowColor}
                                                         />
                                                         <text
                                                             x={SECTOR_BAR_X + inBarWidth + 5}
-                                                            y={inBarY + 4.2}
-                                                            fill="#475569"
+                                                            y={inBarY + 4.4}
+                                                            fill={svgTextSecondary}
                                                             fontSize="10.5"
-                                                            fontWeight="500"
+                                                            fontWeight="700"
                                                             style={{
                                                                 paintOrder: "stroke",
-                                                                stroke: "#ffffff",
-                                                                strokeWidth: "3px",
+                                                                stroke: svgHaloStroke,
+                                                                strokeWidth: "3.5px",
                                                                 strokeLinejoin: "round",
                                                             }}
                                                         >
@@ -1572,20 +1641,20 @@ export default function MoneyFlowChart({
                                                             x={SECTOR_BAR_X}
                                                             y={outBarY}
                                                             width={outBarWidth}
-                                                            height={5}
-                                                            rx={2.5}
-                                                            fill={OUTFLOW_COLOR}
+                                                            height={5.5}
+                                                            rx={2.75}
+                                                            fill={outflowColor}
                                                         />
                                                         <text
                                                             x={SECTOR_BAR_X + outBarWidth + 5}
-                                                            y={outBarY + 5.8}
-                                                            fill="#64748b"
+                                                            y={outBarY + 6}
+                                                            fill={svgTextMuted}
                                                             fontSize="10.5"
-                                                            fontWeight="500"
+                                                            fontWeight="700"
                                                             style={{
                                                                 paintOrder: "stroke",
-                                                                stroke: "#ffffff",
-                                                                strokeWidth: "3px",
+                                                                stroke: svgHaloStroke,
+                                                                strokeWidth: "3.5px",
                                                                 strokeLinejoin: "round",
                                                             }}
                                                         >
@@ -1615,26 +1684,26 @@ export default function MoneyFlowChart({
                                     <circle
                                         cx={STOCK_DOT_X}
                                         cy={layout.inflowHeaderY - 4}
-                                        r={2.8}
-                                        fill={INFLOW_COLOR}
+                                        r={3.2}
+                                        fill={inflowColor}
                                     />
                                     <text
-                                        x={STOCK_DOT_X + 8}
+                                        x={STOCK_DOT_X + 9}
                                         y={layout.inflowHeaderY}
-                                        fill="#475569"
-                                        fontSize="10.5"
-                                        fontWeight="600"
-                                        letterSpacing="0.06em"
+                                        fill={svgTextSecondary}
+                                        fontSize="11"
+                                        fontWeight="800"
+                                        letterSpacing="0.08em"
                                     >
                                         INFLOW
                                     </text>
                                     <text
                                         x={STOCK_DOT_X}
-                                        y={layout.inflowHeaderY + 29}
-                                        fill="#0f172a"
-                                        fontSize="24"
-                                        fontWeight="700"
-                                        letterSpacing="-0.02em"
+                                        y={layout.inflowHeaderY + 30}
+                                        fill={svgTextPrimary}
+                                        fontSize="25"
+                                        fontWeight="800"
+                                        letterSpacing="-0.025em"
                                     >
                                         ₹{formatCroreValue(computedTotalInflow)} cr
                                     </text>
@@ -1643,14 +1712,14 @@ export default function MoneyFlowChart({
                                 {/* Inflow Stock Rows */}
                                 {layout.positionedInflowStocks.map(({ stock, dotX, dotY }) => {
                                     const highlighted = isStockHighlighted(stock, hoverTarget);
-                                    const symbolApproxW = estimateTickerWidth(stock.symbol, 12);
+                                    const symbolApproxW = estimateTickerWidth(stock.symbol, 12.5);
 
                                     return (
                                         <g
                                             key={stock.symbol}
                                             className="cursor-pointer"
                                             style={{
-                                                opacity: hoverTarget ? (highlighted ? 1 : 0.32) : 1,
+                                                opacity: hoverTarget ? (highlighted ? 1 : 0.3) : 1,
                                                 transition: "opacity 180ms ease",
                                             }}
                                             onMouseMove={(e) =>
@@ -1670,13 +1739,13 @@ export default function MoneyFlowChart({
                                                 height={24}
                                                 fill="transparent"
                                             />
-                                            <circle cx={dotX} cy={dotY} r={3.2} fill={INFLOW_COLOR} />
+                                            <circle cx={dotX} cy={dotY} r={3.5} fill={inflowColor} />
                                             <text
                                                 x={STOCK_SYMBOL_X}
                                                 y={dotY + 4}
-                                                fill="#1e293b"
-                                                fontSize="12"
-                                                fontWeight="600"
+                                                fill={svgTextPrimary}
+                                                fontSize="12.5"
+                                                fontWeight="800"
                                             >
                                                 {stock.symbol}
                                             </text>
@@ -1685,14 +1754,14 @@ export default function MoneyFlowChart({
                                                     <circle
                                                         cx={STOCK_SYMBOL_X + symbolApproxW + 10}
                                                         cy={dotY - 0.5}
-                                                        r={4}
-                                                        fill="rgba(217, 119, 6, 0.25)"
+                                                        r={4.2}
+                                                        fill={surgeDotGlow}
                                                     />
                                                     <circle
                                                         cx={STOCK_SYMBOL_X + symbolApproxW + 10}
                                                         cy={dotY - 0.5}
-                                                        r={2.3}
-                                                        fill="#b45309"
+                                                        r={2.4}
+                                                        fill={surgeDotCore}
                                                     />
                                                 </g>
                                             )}
@@ -1700,9 +1769,9 @@ export default function MoneyFlowChart({
                                                 x={STOCK_VALUE_X}
                                                 y={dotY + 4}
                                                 textAnchor="end"
-                                                fill="#334155"
+                                                fill={svgTextSecondary}
                                                 fontSize="12"
-                                                fontWeight="500"
+                                                fontWeight="700"
                                             >
                                                 {formatSignedRupee(stock.value, "inflow")} cr
                                             </text>
@@ -1724,26 +1793,26 @@ export default function MoneyFlowChart({
                                     <circle
                                         cx={STOCK_DOT_X}
                                         cy={layout.outflowHeaderY - 4}
-                                        r={2.8}
-                                        fill={OUTFLOW_COLOR}
+                                        r={3.2}
+                                        fill={outflowColor}
                                     />
                                     <text
-                                        x={STOCK_DOT_X + 8}
+                                        x={STOCK_DOT_X + 9}
                                         y={layout.outflowHeaderY}
-                                        fill="#475569"
-                                        fontSize="10.5"
-                                        fontWeight="600"
-                                        letterSpacing="0.06em"
+                                        fill={svgTextSecondary}
+                                        fontSize="11"
+                                        fontWeight="800"
+                                        letterSpacing="0.08em"
                                     >
                                         OUTFLOW
                                     </text>
                                     <text
                                         x={STOCK_DOT_X}
-                                        y={layout.outflowHeaderY + 29}
-                                        fill="#0f172a"
-                                        fontSize="24"
-                                        fontWeight="700"
-                                        letterSpacing="-0.02em"
+                                        y={layout.outflowHeaderY + 30}
+                                        fill={svgTextPrimary}
+                                        fontSize="25"
+                                        fontWeight="800"
+                                        letterSpacing="-0.025em"
                                     >
                                         ₹{formatCroreValue(computedTotalOutflow)} cr
                                     </text>
@@ -1752,14 +1821,14 @@ export default function MoneyFlowChart({
                                 {/* Outflow Stock Rows */}
                                 {layout.positionedOutflowStocks.map(({ stock, dotX, dotY }) => {
                                     const highlighted = isStockHighlighted(stock, hoverTarget);
-                                    const symbolApproxW = estimateTickerWidth(stock.symbol, 11.5);
+                                    const symbolApproxW = estimateTickerWidth(stock.symbol, 12);
 
                                     return (
                                         <g
                                             key={stock.symbol}
                                             className="cursor-pointer"
                                             style={{
-                                                opacity: hoverTarget ? (highlighted ? 1 : 0.32) : 1,
+                                                opacity: hoverTarget ? (highlighted ? 1 : 0.3) : 1,
                                                 transition: "opacity 180ms ease",
                                             }}
                                             onMouseMove={(e) =>
@@ -1779,13 +1848,13 @@ export default function MoneyFlowChart({
                                                 height={18}
                                                 fill="transparent"
                                             />
-                                            <circle cx={dotX} cy={dotY} r={3.1} fill={OUTFLOW_COLOR} />
+                                            <circle cx={dotX} cy={dotY} r={3.3} fill={outflowColor} />
                                             <text
                                                 x={STOCK_SYMBOL_X}
                                                 y={dotY + 4}
-                                                fill="#1e293b"
-                                                fontSize="11.5"
-                                                fontWeight="600"
+                                                fill={svgTextPrimary}
+                                                fontSize="12"
+                                                fontWeight="800"
                                             >
                                                 {stock.symbol}
                                             </text>
@@ -1794,14 +1863,14 @@ export default function MoneyFlowChart({
                                                     <circle
                                                         cx={STOCK_SYMBOL_X + symbolApproxW + 9}
                                                         cy={dotY - 0.5}
-                                                        r={3.8}
-                                                        fill="rgba(217, 119, 6, 0.25)"
+                                                        r={4}
+                                                        fill={surgeDotGlow}
                                                     />
                                                     <circle
                                                         cx={STOCK_SYMBOL_X + symbolApproxW + 9}
                                                         cy={dotY - 0.5}
-                                                        r={2.2}
-                                                        fill="#b45309"
+                                                        r={2.3}
+                                                        fill={surgeDotCore}
                                                     />
                                                 </g>
                                             )}
@@ -1809,9 +1878,9 @@ export default function MoneyFlowChart({
                                                 x={STOCK_VALUE_X}
                                                 y={dotY + 4}
                                                 textAnchor="end"
-                                                fill="#334155"
-                                                fontSize="11.5"
-                                                fontWeight="500"
+                                                fill={svgTextSecondary}
+                                                fontSize="12"
+                                                fontWeight="700"
                                             >
                                                 {formatSignedRupee(stock.value, "outflow")} cr
                                             </text>
@@ -1825,8 +1894,9 @@ export default function MoneyFlowChart({
                                         x={STOCK_VALUE_X}
                                         y={SVG_HEIGHT - 6}
                                         textAnchor="end"
-                                        fill="#64748b"
+                                        fill={svgTextMuted}
                                         fontSize="11"
+                                        fontWeight="700"
                                         className="font-mono"
                                     >
                                         {footerNote}
@@ -1849,7 +1919,7 @@ export default function MoneyFlowChart({
             {tooltip && (
                 <div
                     role="status"
-                    className="pointer-events-none absolute z-20 w-max max-w-[260px] rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-xs shadow-lg backdrop-blur-sm"
+                    className="pointer-events-none absolute z-20 w-max max-w-[260px] rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-xs text-slate-900 shadow-xl backdrop-blur-md dark:border-[#2a3449] dark:bg-[#121722]/95 dark:text-slate-100"
                     style={{
                         left: Math.min(
                             Math.max(12, tooltip.x + 14),
@@ -1867,32 +1937,37 @@ export default function MoneyFlowChart({
                             return (
                                 <div className="space-y-1.5">
                                     <div className="flex items-center justify-between gap-3">
-                                        <span className="font-semibold text-slate-900">
+                                        <span className="font-display font-extrabold text-slate-950 dark:text-white">
                                             {s.name} Sector
                                         </span>
                                         {s.surge && (
-                                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-                                                Surge
+                                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                                                SURGE
                                             </span>
                                         )}
                                     </div>
-                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 tabular-nums">
-                                        <span className="text-slate-500">Inflow</span>
-                                        <span className="text-right font-medium text-emerald-700">
+                                    <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono tabular-nums">
+                                        <span className="font-sans font-bold text-slate-500 dark:text-slate-400">
+                                            Inflow
+                                        </span>
+                                        <span className="text-right font-extrabold text-emerald-700 dark:text-emerald-400">
                                             +₹{formatCroreValue(s.inflow)} cr
                                         </span>
-                                        <span className="text-slate-500">Outflow</span>
-                                        <span className="text-right font-medium text-red-600">
+                                        <span className="font-sans font-bold text-slate-500 dark:text-slate-400">
+                                            Outflow
+                                        </span>
+                                        <span className="text-right font-extrabold text-rose-600 dark:text-rose-400">
                                             -₹{formatCroreValue(s.outflow)} cr
                                         </span>
-                                        <span className="border-t border-slate-100 pt-1 font-medium text-slate-600">
+                                        <span className="border-t border-slate-100 pt-1 font-sans font-extrabold text-slate-700 dark:border-[#242e42] dark:text-slate-300">
                                             Net Flow
                                         </span>
                                         <span
-                                            className={`border-t border-slate-100 pt-1 text-right font-semibold ${netDir === "inflow"
-                                                ? "text-emerald-700"
-                                                : "text-red-600"
-                                                }`}
+                                            className={`border-t border-slate-100 pt-1 text-right font-extrabold dark:border-[#242e42] ${
+                                                netDir === "inflow"
+                                                    ? "text-emerald-700 dark:text-emerald-400"
+                                                    : "text-rose-600 dark:text-rose-400"
+                                            }`}
                                         >
                                             {formatSignedRupee(net, netDir)} cr
                                         </span>
@@ -1912,34 +1987,40 @@ export default function MoneyFlowChart({
                             return (
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between gap-3">
-                                        <span className="font-semibold text-slate-900">
+                                        <span className="font-display font-extrabold text-slate-950 dark:text-white">
                                             {st.symbol}
                                         </span>
                                         <span
-                                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${isInflow
-                                                ? "bg-emerald-50 text-emerald-700"
-                                                : "bg-red-50 text-red-600"
-                                                }`}
+                                            className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                                                isInflow
+                                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                                                    : "bg-rose-50 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300"
+                                            }`}
                                         >
                                             {st.direction}
                                         </span>
                                     </div>
                                     {parentSector && (
-                                        <div className="text-[11px] text-slate-500">
+                                        <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                                             Sector: {parentSector}
                                         </div>
                                     )}
-                                    <div className="flex items-center justify-between gap-4 pt-0.5 tabular-nums">
-                                        <span className="text-slate-500">Flow</span>
+                                    <div className="flex items-center justify-between gap-4 pt-0.5 font-mono tabular-nums">
+                                        <span className="font-sans font-bold text-slate-500 dark:text-slate-400">
+                                            Flow
+                                        </span>
                                         <span
-                                            className={`font-semibold ${isInflow ? "text-emerald-700" : "text-red-600"
-                                                }`}
+                                            className={`font-extrabold ${
+                                                isInflow
+                                                    ? "text-emerald-700 dark:text-emerald-400"
+                                                    : "text-rose-600 dark:text-rose-400"
+                                            }`}
                                         >
                                             {formatSignedRupee(st.value, st.direction)} cr
                                         </span>
                                     </div>
                                     {st.surge && (
-                                        <div className="text-[11px] font-medium text-amber-700">
+                                        <div className="text-[11px] font-extrabold text-amber-700 dark:text-amber-400">
                                             ⚡ Volume surge detected
                                         </div>
                                     )}
@@ -1949,12 +2030,13 @@ export default function MoneyFlowChart({
 
                     {tooltip.target.type === "hub" && (
                         <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                            <div className="flex items-center gap-1.5 font-extrabold text-slate-950 dark:text-white">
                                 <span
-                                    className={`h-2 w-2 rounded-full ${tooltip.target.direction === "inflow"
-                                        ? "bg-emerald-600"
-                                        : "bg-red-600"
-                                        }`}
+                                    className={`h-2.5 w-2.5 rounded-full ${
+                                        tooltip.target.direction === "inflow"
+                                            ? "bg-emerald-600 dark:bg-emerald-400"
+                                            : "bg-rose-600 dark:bg-rose-400"
+                                    }`}
                                 />
                                 <span>
                                     Total{" "}
@@ -1962,10 +2044,11 @@ export default function MoneyFlowChart({
                                 </span>
                             </div>
                             <div
-                                className={`text-sm font-bold tabular-nums ${tooltip.target.direction === "inflow"
-                                    ? "text-emerald-700"
-                                    : "text-red-600"
-                                    }`}
+                                className={`font-mono text-sm font-extrabold tabular-nums ${
+                                    tooltip.target.direction === "inflow"
+                                        ? "text-emerald-700 dark:text-emerald-400"
+                                        : "text-rose-600 dark:text-rose-400"
+                                }`}
                             >
                                 ₹
                                 {formatCroreValue(
@@ -1995,30 +2078,42 @@ export default function MoneyFlowChart({
 
                             return (
                                 <div className="space-y-1">
-                                    <div className="font-semibold text-slate-900">
+                                    <div className="font-display font-extrabold text-slate-950 dark:text-white">
                                         {routeLabel}
                                     </div>
                                     <div className="flex items-center justify-between gap-4 tabular-nums">
-                                        <span className="text-slate-500">Direction</span>
+                                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                                            Direction
+                                        </span>
                                         <span
-                                            className={`font-medium capitalize ${isInflow ? "text-emerald-700" : "text-red-600"
-                                                }`}
+                                            className={`font-extrabold capitalize ${
+                                                isInflow
+                                                    ? "text-emerald-700 dark:text-emerald-400"
+                                                    : "text-rose-600 dark:text-rose-400"
+                                            }`}
                                         >
                                             {l.direction}
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between gap-4 tabular-nums">
-                                        <span className="text-slate-500">Amount</span>
+                                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                                            Amount
+                                        </span>
                                         <span
-                                            className={`font-semibold ${isInflow ? "text-emerald-700" : "text-red-600"
-                                                }`}
+                                            className={`font-mono font-extrabold ${
+                                                isInflow
+                                                    ? "text-emerald-700 dark:text-emerald-400"
+                                                    : "text-rose-600 dark:text-rose-400"
+                                            }`}
                                         >
                                             {formatSignedRupee(l.value, l.direction)} cr
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between gap-4 tabular-nums">
-                                        <span className="text-slate-500">Intensity</span>
-                                        <span className="font-medium text-slate-700">
+                                        <span className="font-bold text-slate-500 dark:text-slate-400">
+                                            Intensity
+                                        </span>
+                                        <span className="font-mono font-extrabold text-slate-800 dark:text-slate-200">
                                             {Math.round(l.intensity * 100)}%
                                             {l.surge ? " · ⚡ Surge" : ""}
                                         </span>
