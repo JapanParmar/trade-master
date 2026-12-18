@@ -21,7 +21,7 @@ const BARS = [
 
 export default function TerminalLoader({
     title = "Syncing Market Feed",
-    subtitle = "45 NSE Equities · Yahoo Finance Stream",
+    subtitle = "205 NSE F&O Equities · Yahoo Finance Stream",
     variant = "panel",
     className = "",
 }: TerminalLoaderProps) {

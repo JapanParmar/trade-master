@@ -10,7 +10,7 @@ export default function HeatmapPage() {
                     <div className="flex h-[calc(100dvh-136px)] min-h-[500px] items-center justify-center rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] md:h-[calc(100dvh-92px)]">
                         <TerminalLoader
                             title="Building Quant Pulse Matrix"
-                            subtitle="45 NSE Constituents · Squarified Treemap"
+                            subtitle="205 NSE F&O Constituents · Squarified Treemap"
                         />
                     </div>
                 }

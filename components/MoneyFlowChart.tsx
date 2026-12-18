@@ -19,13 +19,12 @@ import { useTheme } from "@/components/ThemeProvider";
 import {
     HUB_INFLOW_ID,
     HUB_OUTFLOW_ID,
-    MONEY_FLOW_SAMPLE_DATA,
     type FlowDirection,
     type MoneyFlowData,
     type MoneyFlowLink,
     type SectorFlowItem,
     type StockFlowItem,
-} from "@/data/moneyFlowData";
+} from "@/lib/moneyFlowTypes";
 
 /* -------------------------------------------------------------------------- */
 /*                                Public Props                                */
@@ -404,12 +403,12 @@ export default function MoneyFlowChart({
     const dataTotalOutflow = data?.totalOutflow;
 
     const sectors = useMemo(
-        () => propSectors ?? dataSectors ?? MONEY_FLOW_SAMPLE_DATA.sectors,
+        () => propSectors ?? dataSectors ?? [],
         [propSectors, dataSectors]
     );
 
     const stocks = useMemo(
-        () => propStocks ?? dataStocks ?? MONEY_FLOW_SAMPLE_DATA.stocks,
+        () => propStocks ?? dataStocks ?? [],
         [propStocks, dataStocks]
     );
 
@@ -459,11 +458,11 @@ export default function MoneyFlowChart({
             }
             return derived;
         }
-        return MONEY_FLOW_SAMPLE_DATA.links;
+        return [];
     }, [propLinks, dataLinks, propSectors, propStocks, sectors, stocks]);
 
-    const badgeLabel = propBadgeLabel ?? data?.badgeLabel ?? "Example";
-    const footerNote = propFooterNote ?? data?.footerNote ?? "Example data";
+    const badgeLabel = propBadgeLabel ?? data?.badgeLabel ?? "Live";
+    const footerNote = propFooterNote ?? data?.footerNote ?? "Live feed";
 
     const computedTotalInflow = useMemo(() => {
         if (typeof propTotalInflow === "number") return propTotalInflow;

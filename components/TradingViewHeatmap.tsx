@@ -12,15 +12,12 @@ import { useSearchParams } from "next/navigation";
 import TerminalLoader from "@/components/TerminalLoader";
 import { useTheme } from "@/components/ThemeProvider";
 import {
-    NSE_MARKET_CAP_CR,
-    SP500_HEATMAP_SAMPLE,
     getSectorBadgeColor,
     type HeatmapColorBy,
     type HeatmapGroupBy,
     type HeatmapSizeBy,
     type HeatmapStockItem,
-    type HeatmapUniverse,
-} from "@/data/heatmapData";
+} from "@/lib/heatmapTypes";
 import {
     computeSquarifiedTreemap,
     type TreemapInputItem,
@@ -239,7 +236,7 @@ function getStockSizeMetric(
     sizeBy: HeatmapSizeBy
 ): number {
     switch (sizeBy) {
-        case "marketCap":
+        case "liquidity":
             return Math.max(1, stock.marketCap);
         case "turnover":
             return Math.max(1, stock.turnover);
@@ -256,21 +253,22 @@ function quotesToHeatmapStocks(
     const out: HeatmapStockItem[] = [];
     for (const q of quotes) {
         if (!q.price || q.price <= 0) continue;
-        const baseCap = NSE_MARKET_CAP_CR[q.symbol] ?? 50_000;
-        const capRatio = q.previousClose > 0 ? q.price / q.previousClose : 1;
-        const marketCap = Math.round(baseCap * capRatio);
+        const avgTurnoverCr = Math.max(
+            1,
+            Math.round((q.price * Math.max(1, q.avgVolume20d)) / 1e7)
+        );
         const turnover = Math.max(1, (q.price * Math.max(0, q.dayVolume)) / 1e7);
         const rvol = q.dayVolume / Math.max(1, q.avgVolume20d);
 
         out.push({
             id: q.yahooSymbol,
             symbol: q.symbol,
-            name: `${q.sectorName} · NSE`,
+            name: q.name ?? `${q.sectorName} · NSE`,
             sectorId: q.sectorId,
             sectorName: q.sectorName,
             price: q.price,
             changePercent: q.changePercent,
-            marketCap,
+            marketCap: avgTurnoverCr,
             volume: q.dayVolume,
             avgVolume: q.avgVolume20d,
             turnover,
@@ -293,8 +291,8 @@ function formatCompactNumber(val: number, isNse: boolean): string {
 }
 
 const SIZE_OPTIONS: Array<{ value: HeatmapSizeBy; label: string }> = [
-    { value: "marketCap", label: "Market Cap" },
     { value: "turnover", label: "Turnover (V×P)" },
+    { value: "liquidity", label: "20D Avg Liquidity" },
     { value: "volume", label: "Day Volume" },
     { value: "rvol", label: "Rel. Volume" },
 ];
@@ -317,8 +315,8 @@ export default function TradingViewHeatmap() {
     const canvasBoxRef = useRef<HTMLDivElement | null>(null);
 
     const [bounds, setBounds] = useState({ width: 1200, height: 620 });
-    const [universe, setUniverse] = useState<HeatmapUniverse>("nse-live");
-    const [sizeBy, setSizeBy] = useState<HeatmapSizeBy>("marketCap");
+    const [retryNonce, setRetryNonce] = useState(0);
+    const [sizeBy, setSizeBy] = useState<HeatmapSizeBy>("turnover");
     const [colorBy, setColorBy] = useState<HeatmapColorBy>("performance");
     const [groupBy, setGroupBy] = useState<HeatmapGroupBy>("sector");
     const [zoomedSectorId, setZoomedSectorId] = useState<string | null>(
@@ -336,6 +334,8 @@ export default function TradingViewHeatmap() {
     const [wsStatus, setWsStatus] = useState<WsStatus>("loading");
     const [tickCount, setTickCount] = useState(0);
     const [nseStocks, setNseStocks] = useState<HeatmapStockItem[]>([]);
+    const [lookupBusy, setLookupBusy] = useState(false);
+    const [lookupError, setLookupError] = useState<string | null>(null);
 
     const quotesMapRef = useRef<Map<string, YahooQuoteSnapshot>>(new Map());
     const pendingDirtyRef = useRef(false);
@@ -388,12 +388,6 @@ export default function TradingViewHeatmap() {
 
     // Fetch initial Yahoo NSE quotes + subscribe to wss://streamer.finance.yahoo.com
     useEffect(() => {
-        if (universe !== "nse-live") {
-            wsRef.current?.close();
-            wsRef.current = null;
-            return;
-        }
-
         let cancelled = false;
         let flushTimer: ReturnType<typeof setInterval> | null = null;
         let syncTimer: ReturnType<typeof setInterval> | null = null;
@@ -537,14 +531,13 @@ export default function TradingViewHeatmap() {
             wsRef.current?.close();
             wsRef.current = null;
         };
-    }, [universe]);
+    }, [retryNonce]);
 
-    const isNse = universe === "nse-live";
+    const isNse = true;
 
     const activeStocks = useMemo(() => {
-        if (universe === "sp500-demo") return SP500_HEATMAP_SAMPLE;
         return nseStocks.length > 0 ? nseStocks : [];
-    }, [universe, nseStocks]);
+    }, [nseStocks]);
 
     // Live breadth & movers telemetry strip
     const breadthStats = useMemo(() => {
@@ -584,7 +577,46 @@ export default function TradingViewHeatmap() {
         };
     }, [activeStocks]);
 
-    const normalizedSearch = searchQuery.trim().toUpperCase();
+    const normalizedSearch = searchQuery.trim().toUpperCase().replace(/\.NS$/i, "");
+
+    const canLookupCustom =
+        normalizedSearch.length >= 2 &&
+        /^[A-Z0-9&-]+$/.test(normalizedSearch) &&
+        !activeStocks.some((s) => s.symbol === normalizedSearch);
+
+    const handleHeatmapLookup = useCallback(async () => {
+        if (!canLookupCustom || lookupBusy) return;
+        setLookupBusy(true);
+        setLookupError(null);
+        try {
+            const res = await fetch(
+                `/api/yahoo-quote?symbol=${encodeURIComponent(normalizedSearch)}`,
+                { cache: "no-store" }
+            );
+            const payload = (await res.json()) as {
+                ok: boolean;
+                error?: string;
+                quote?: YahooQuoteSnapshot;
+            };
+            if (!res.ok || !payload.ok || !payload.quote) {
+                setLookupError(payload.error ?? `${normalizedSearch}.NS not found`);
+                return;
+            }
+            const q = payload.quote;
+            quotesMapRef.current.set(q.yahooSymbol, q);
+            const updatedList = quotesToHeatmapStocks(quotesMapRef.current.values());
+            setNseStocks(updatedList);
+            if (wsRef.current?.readyState === 1) {
+                wsRef.current.send(JSON.stringify({ subscribe: [q.yahooSymbol] }));
+            }
+            const added = updatedList.find((s) => s.symbol === q.symbol);
+            if (added) setSelectedStock(added);
+        } catch {
+            setLookupError("Lookup failed");
+        } finally {
+            setLookupBusy(false);
+        }
+    }, [canLookupCustom, lookupBusy, normalizedSearch]);
 
     // Compute nested squarified treemap layout with architectural gutters
     const treemapLayout = useMemo(() => {
@@ -981,38 +1013,10 @@ export default function TradingViewHeatmap() {
             {/* Command Control Deck */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 text-xs sm:px-4 dark:border-[#1e2636] dark:bg-[#0b0e14]">
                 <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2">
-                    {/* Universe Switcher */}
-                    <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setUniverse("nse-live");
-                                setZoomedSectorId(null);
-                                setSelectedStock(null);
-                            }}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
-                                universe === "nse-live"
-                                    ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-                            }`}
-                        >
-                            NSE 45
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setUniverse("sp500-demo");
-                                setZoomedSectorId(null);
-                                setSelectedStock(null);
-                            }}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
-                                universe === "sp500-demo"
-                                    ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-                            }`}
-                        >
-                            S&amp;P 500
-                        </button>
+                    {/* Live Universe Badge */}
+                    <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-extrabold text-emerald-800 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span>NSE {NSE_FLOW_UNIVERSE.length} · LIVE</span>
                     </div>
 
                     {/* View Mode Switcher (Matrix Treemap vs Responsive Cards) */}
@@ -1158,24 +1162,53 @@ export default function TradingViewHeatmap() {
                         </button>
                     )}
 
-                    {/* Ticker Search Filter */}
-                    <div className="relative flex min-w-[125px] flex-1 items-center sm:flex-none">
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search ticker..."
-                            className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 pr-7 font-mono text-xs font-bold text-slate-950 placeholder-slate-400 outline-none focus:border-emerald-600 focus:bg-white sm:w-40 dark:border-[#242e42] dark:bg-[#131822] dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-500"
-                        />
-                        {searchQuery && (
+                    {/* Ticker Search Filter + On-Demand .NS Lookup */}
+                    <div className="flex flex-1 flex-wrap items-center gap-1.5 sm:flex-none">
+                        <div className="relative flex min-w-[125px] flex-1 items-center sm:flex-none">
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => {
+                                    setSearchQuery(e.target.value);
+                                    if (lookupError) setLookupError(null);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" && canLookupCustom) {
+                                        e.preventDefault();
+                                        void handleHeatmapLookup();
+                                    }
+                                }}
+                                placeholder="Search or add .NS..."
+                                className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 pr-7 font-mono text-xs font-bold text-slate-950 placeholder-slate-400 outline-none focus:border-emerald-600 focus:bg-white sm:w-40 dark:border-[#242e42] dark:bg-[#131822] dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-500"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchQuery("");
+                                        setLookupError(null);
+                                    }}
+                                    aria-label="Clear ticker search"
+                                    className="absolute right-2 text-xs font-extrabold text-slate-400 hover:text-slate-800 dark:hover:text-white"
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </div>
+                        {canLookupCustom && (
                             <button
                                 type="button"
-                                onClick={() => setSearchQuery("")}
-                                aria-label="Clear ticker search"
-                                className="absolute right-2 text-xs font-extrabold text-slate-400 hover:text-slate-800 dark:hover:text-white"
+                                onClick={() => void handleHeatmapLookup()}
+                                disabled={lookupBusy}
+                                className="inline-flex h-8 items-center rounded-lg bg-slate-950 px-2.5 font-mono text-[11px] font-extrabold text-white transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                             >
-                                ✕
+                                {lookupBusy ? "..." : `+ ${normalizedSearch}.NS`}
                             </button>
+                        )}
+                        {lookupError && (
+                            <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                                {lookupError}
+                            </span>
                         )}
                     </div>
 
@@ -1196,28 +1229,26 @@ export default function TradingViewHeatmap() {
 
                 {/* Right Side: Live Status + Money Flow Link + Fullscreen */}
                 <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-                    {universe === "nse-live" && (
-                        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
-                            <span
-                                className={`h-2 w-2 rounded-full ${
-                                    wsStatus === "connected"
-                                        ? "bg-emerald-500 animate-pulse"
-                                        : wsStatus === "loading" || wsStatus === "connecting"
-                                          ? "bg-amber-500 animate-pulse"
-                                          : "bg-rose-500"
-                                }`}
-                            />
-                            <span>
-                                {wsStatus === "connected"
-                                    ? `LIVE WS · ${tickCount}`
-                                    : wsStatus === "loading"
-                                      ? "LOADING..."
-                                      : wsStatus === "connecting"
-                                        ? "CONNECTING..."
-                                        : "SNAPSHOT"}
-                            </span>
-                        </div>
-                    )}
+                    <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
+                        <span
+                            className={`h-2 w-2 rounded-full ${
+                                wsStatus === "connected"
+                                    ? "bg-emerald-500 animate-pulse"
+                                    : wsStatus === "loading" || wsStatus === "connecting"
+                                      ? "bg-amber-500 animate-pulse"
+                                      : "bg-rose-500"
+                            }`}
+                        />
+                        <span>
+                            {wsStatus === "connected"
+                                ? `LIVE WS · ${tickCount}`
+                                : wsStatus === "loading"
+                                  ? "LOADING..."
+                                  : wsStatus === "connecting"
+                                    ? "CONNECTING..."
+                                    : "SNAPSHOT"}
+                        </span>
+                    </div>
 
                     <div className="flex items-center gap-2">
                         <Link
@@ -1246,7 +1277,7 @@ export default function TradingViewHeatmap() {
                     ref={canvasBoxRef}
                     className="relative flex-1 overflow-hidden bg-[#e7ecf3] dark:bg-[#07090d]"
                 >
-                    {universe === "nse-live" && activeStocks.length === 0 && (
+                    {activeStocks.length === 0 && (
                         wsStatus === "error" ? (
                             <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center">
                                 <span className="font-display text-sm font-extrabold text-rose-600 dark:text-rose-400">
@@ -1254,16 +1285,16 @@ export default function TradingViewHeatmap() {
                                 </span>
                                 <button
                                     type="button"
-                                    onClick={() => setUniverse("sp500-demo")}
+                                    onClick={() => setRetryNonce((n) => n + 1)}
                                     className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
                                 >
-                                    Switch to S&amp;P 500 Demo
+                                    Retry Live Feed
                                 </button>
                             </div>
                         ) : (
                             <TerminalLoader
                                 title="Fetching Live NSE Heatmap"
-                                subtitle="45 Constituents · Yahoo Finance Stream"
+                                subtitle={`${NSE_FLOW_UNIVERSE.length} Constituents · Yahoo Finance Stream`}
                             />
                         )
                     )}
@@ -1414,10 +1445,10 @@ export default function TradingViewHeatmap() {
                 </div>
             ) : (
                 <div className="flex-1 space-y-5 overflow-y-auto bg-[#eef2f7] p-3 sm:p-5 dark:bg-[#07090d]">
-                    {universe === "nse-live" && activeStocks.length === 0 && (
+                    {activeStocks.length === 0 && (
                         <TerminalLoader
                             title="Fetching Live NSE Heatmap"
-                            subtitle="45 Constituents · Yahoo Finance Stream"
+                            subtitle={`${NSE_FLOW_UNIVERSE.length} Constituents · Yahoo Finance Stream`}
                         />
                     )}
                     {cardsGroupedBySector.map((group) => (

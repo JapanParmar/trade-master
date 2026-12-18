@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/ThemeProvider";
 
 const NAV_ITEMS = [
-    { href: "/", label: "Overview", mobileLabel: "Overview" },
+    { href: "/", label: "Overview", mobileLabel: "Home" },
+    { href: "/desk", label: "Pro Desk", mobileLabel: "Desk" },
+    { href: "/scanner", label: "Prob. Scanner", mobileLabel: "Scanner" },
     { href: "/heatmap", label: "Market Heatmap", mobileLabel: "Heatmap" },
-    { href: "/money-flow", label: "Money Flow", mobileLabel: "Money Flow" },
+    { href: "/money-flow", label: "Money Flow", mobileLabel: "Flow" },
 ];
 
 function SunIcon({ className }: { className?: string }) {
@@ -136,7 +138,7 @@ export default function AppNavbar() {
             {/* Mobile Sub-Navigation Bar (< md) */}
             <nav
                 aria-label="Mobile navigation"
-                className="grid grid-cols-3 gap-1 border-t border-slate-200/80 bg-slate-50/90 px-2 py-1.5 md:hidden dark:border-[#1c2434] dark:bg-[#0c1017]"
+                className="grid grid-cols-5 gap-1 border-t border-slate-200/80 bg-slate-50/90 px-2 py-1.5 md:hidden dark:border-[#1c2434] dark:bg-[#0c1017]"
             >
                 {NAV_ITEMS.map((item) => {
                     const active =

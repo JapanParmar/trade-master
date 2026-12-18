@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import TerminalLoader from "@/components/TerminalLoader";
-import { MONEY_FLOW_SAMPLE_DATA } from "@/data/moneyFlowData";
 import {
     NSE_FLOW_UNIVERSE,
     computeMoneyFlowFromQuotes,
@@ -108,52 +107,26 @@ export default function HomeDashboard() {
             };
         }
 
-        // Sample fallback while loading or offline
-        const sampleIn = MONEY_FLOW_SAMPLE_DATA.totalInflow ?? 5163;
-        const sampleOut = MONEY_FLOW_SAMPLE_DATA.totalOutflow ?? 2093;
+        // Empty state while loading or offline (no static fallback data)
         const uniqueSectors = Array.from(
             new Map(NSE_FLOW_UNIVERSE.map((u) => [u.sectorId, u.sectorName])).entries()
-        ).map(([id, name]) => {
-            const sampleSec = MONEY_FLOW_SAMPLE_DATA.sectors.find((s) => s.id === id);
-            const netRatio = sampleSec
-                ? ((sampleSec.inflow - sampleSec.outflow) /
-                      Math.max(1, sampleSec.inflow + sampleSec.outflow)) *
-                  2.4
-                : 0.4;
-            return {
-                id,
-                name,
-                avgPct: netRatio,
-                count: NSE_FLOW_UNIVERSE.filter((u) => u.sectorId === id).length,
-            };
-        });
+        ).map(([id, name]) => ({
+            id,
+            name,
+            avgPct: 0,
+            count: NSE_FLOW_UNIVERSE.filter((u) => u.sectorId === id).length,
+        }));
 
         return {
             isLive: false,
             totalCount: NSE_FLOW_UNIVERSE.length,
-            advancers: 29,
-            decliners: 16,
-            topGainers: MONEY_FLOW_SAMPLE_DATA.stocks
-                .filter((s) => s.direction === "inflow")
-                .slice(0, 4)
-                .map((s) => ({
-                    symbol: s.symbol,
-                    sector: s.sectorId ?? "NSE",
-                    pct: Math.min(4.8, s.value / 140),
-                    price: null as number | null,
-                })),
-            topLosers: MONEY_FLOW_SAMPLE_DATA.stocks
-                .filter((s) => s.direction === "outflow")
-                .slice(0, 4)
-                .map((s) => ({
-                    symbol: s.symbol,
-                    sector: s.sectorId ?? "NSE",
-                    pct: -Math.min(3.4, s.value / 180),
-                    price: null as number | null,
-                })),
-            totalInflow: sampleIn,
-            totalOutflow: sampleOut,
-            netFlow: sampleIn - sampleOut,
+            advancers: 0,
+            decliners: 0,
+            topGainers: [] as Array<{ symbol: string; sector: string; pct: number; price: number | null }>,
+            topLosers: [] as Array<{ symbol: string; sector: string; pct: number; price: number | null }>,
+            totalInflow: 0,
+            totalOutflow: 0,
+            netFlow: 0,
             sectors: uniqueSectors,
         };
     }, [quotes]);
@@ -178,7 +151,7 @@ export default function HomeDashboard() {
                         <div className="space-y-4 sm:space-y-6">
                             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 sm:px-3.5 sm:py-1.5 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                                <span>Live NSE Terminal · 45 Equities · 23 Sectors</span>
+                                <span>Live NSE Terminal · {NSE_FLOW_UNIVERSE.length} Equities · 23 Sectors</span>
                             </div>
 
                             <h1 className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[54px] dark:text-white">
@@ -206,10 +179,26 @@ export default function HomeDashboard() {
                         <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-6">
                             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                                 <Link
-                                    href="/heatmap"
+                                    href="/desk"
                                     className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-slate-950 px-6 py-3.5 text-sm font-extrabold tracking-tight text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-slate-800 sm:w-auto dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                                 >
-                                    <span>Launch Market Heatmap</span>
+                                    <span>Pro Desk (6 Modules)</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+
+                                <Link
+                                    href="/scanner"
+                                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-slate-300 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-slate-900 transition-all hover:-translate-y-0.5 hover:border-slate-900 sm:w-auto dark:border-[#2c364b] dark:bg-[#131924] dark:text-white dark:hover:border-emerald-400"
+                                >
+                                    <span>High Probability Scanner</span>
+                                    <span aria-hidden="true">→</span>
+                                </Link>
+
+                                <Link
+                                    href="/heatmap"
+                                    className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-slate-300 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-slate-900 transition-all hover:-translate-y-0.5 hover:border-slate-900 sm:w-auto dark:border-[#2c364b] dark:bg-[#131924] dark:text-white dark:hover:border-emerald-400"
+                                >
+                                    <span>Market Heatmap</span>
                                     <span aria-hidden="true">→</span>
                                 </Link>
 
@@ -217,7 +206,7 @@ export default function HomeDashboard() {
                                     href="/money-flow"
                                     className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border-2 border-slate-300 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-slate-900 transition-all hover:-translate-y-0.5 hover:border-slate-900 sm:w-auto dark:border-[#2c364b] dark:bg-[#131924] dark:text-white dark:hover:border-emerald-400"
                                 >
-                                    <span>Open Money Flow</span>
+                                    <span>Money Flow</span>
                                     <span aria-hidden="true">→</span>
                                 </Link>
                             </div>
@@ -285,7 +274,7 @@ export default function HomeDashboard() {
                                             ? updatedLabel
                                                 ? `LIVE · ${updatedLabel}`
                                                 : "LIVE SNAPSHOT"
-                                            : "SAMPLE MODE"}
+                                            : "FEED OFFLINE"}
                                     </span>
                                 )}
                             </div>
@@ -395,8 +384,130 @@ export default function HomeDashboard() {
                     </div>
                 </section>
 
-                {/* Two Core Workspaces */}
-                <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {/* Pro Desk 6-Module Quick Suite */}
+                <section className="rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm sm:p-8 dark:border-[#222b3c] dark:bg-[#0d1118]/95">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+                                Pro Analytics Suite · 6 Institutional Modules
+                            </div>
+                            <h2 className="font-display text-xl font-extrabold text-slate-950 dark:text-white">
+                                Options, Intraday, Sector &amp; Swing Desk
+                            </h2>
+                        </div>
+                        <Link
+                            href="/desk"
+                            className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 hover:underline dark:text-emerald-400"
+                        >
+                            Open Full Pro Desk →
+                        </Link>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {[
+                            { href: "/desk/option-clock", title: "Option Clock", tag: "OPTIONS", desc: "Time-sliced Call & Put activity by big players." },
+                            { href: "/desk/option-apex", title: "Option Apex", tag: "INTRADAY", desc: "Candle-by-candle Long/Short buildup strip." },
+                            { href: "/desk/market-pulse", title: "Market Pulse", tag: "LIVE NSE", desc: "Stocks ranked by institutional position building." },
+                            { href: "/desk/insider-strategy", title: "Insider Strategy", tag: "STRUCTURE", desc: "Price + Volume + OI growth setups." },
+                            { href: "/desk/sector-scope", title: "Sector Scope", tag: "SECTORS", desc: "Momentum sectors expandable to top stocks." },
+                            { href: "/desk/swing-spectrum", title: "Swing Spectrum", tag: "SWING", desc: "20-day barrier breaks & trend transitions." },
+                        ].map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 transition-all hover:border-emerald-500/40 hover:bg-white dark:border-[#20293a] dark:bg-[#121722] dark:hover:border-emerald-500/40 dark:hover:bg-[#161d2b]"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="font-display text-sm font-extrabold text-slate-950 dark:text-white">
+                                        {item.title}
+                                    </span>
+                                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                                        {item.tag}
+                                    </span>
+                                </div>
+                                <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                                    {item.desc}
+                                </p>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Three Core Workspaces */}
+                <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    {/* Workspace 0: High Probability Scanner */}
+                    <Link
+                        href="/scanner"
+                        className="group flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg sm:p-8 dark:border-[#222b3c] dark:bg-[#0d1118] dark:hover:border-emerald-500/50"
+                    >
+                        <div className="space-y-5">
+                            <div className="flex items-center justify-between">
+                                <span className="rounded-lg bg-emerald-600 px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white dark:bg-emerald-500 dark:text-slate-950">
+                                    01 · Confluence Desk
+                                </span>
+                                <span className="text-sm font-extrabold text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-emerald-600 dark:text-slate-400 dark:group-hover:text-emerald-400">
+                                    Scan →
+                                </span>
+                            </div>
+
+                            <div>
+                                <h3 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                                    High Probability Scanner
+                                </h3>
+                                <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300">
+                                    Rank live NSE intraday setups 0–100 across Relative Strength
+                                    vs Nifty, Volume Expansion, OI Buildup, Price Structure, and
+                                    Sector Strength.
+                                </p>
+                            </div>
+
+                            {/* Mini Confluence Score Preview */}
+                            <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-[#1f2838] dark:bg-[#07090d]">
+                                {[
+                                    { sym: "HDFCBANK", tag: "Breakout · 2.3x", score: 91, bull: true },
+                                    { sym: "RELIANCE", tag: "Long Buildup", score: 87, bull: true },
+                                    { sym: "INFY", tag: "Short Buildup", score: 84, bull: false },
+                                ].map((row) => (
+                                    <div
+                                        key={row.sym}
+                                        className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-3 py-2 dark:border-[#1e2636] dark:bg-[#111622]"
+                                    >
+                                        <div>
+                                            <div className="text-xs font-extrabold text-slate-950 dark:text-white">
+                                                {row.sym}
+                                            </div>
+                                            <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                                {row.tag}
+                                            </div>
+                                        </div>
+                                        <span
+                                            className={`rounded-lg px-2 py-0.5 font-mono text-xs font-extrabold ${
+                                                row.bull
+                                                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                                    : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                            }`}
+                                        >
+                                            {row.score}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap gap-2">
+                            {["0–100 Confluence", "RS vs Nifty", "Why This Score?", "Live WS"].map(
+                                (tag) => (
+                                    <span
+                                        key={tag}
+                                        className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 dark:border-[#242e42] dark:bg-[#141a26] dark:text-slate-300"
+                                    >
+                                        {tag}
+                                    </span>
+                                )
+                            )}
+                        </div>
+                    </Link>
+
                     {/* Workspace 1: Quant Pulse Heatmap */}
                     <Link
                         href="/heatmap"
@@ -405,7 +516,7 @@ export default function HomeDashboard() {
                         <div className="space-y-5">
                             <div className="flex items-center justify-between">
                                 <span className="rounded-lg bg-slate-950 px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white dark:bg-emerald-500/15 dark:text-emerald-300">
-                                    01 · Treemap Matrix
+                                    02 · Treemap Matrix
                                 </span>
                                 <span className="text-sm font-extrabold text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-emerald-600 dark:text-slate-400 dark:group-hover:text-emerald-400">
                                     Explore →
@@ -419,7 +530,7 @@ export default function HomeDashboard() {
                                 <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300">
                                     Custom architectural treemap with live breadth telemetry, sector
                                     drill-down, RVOL intensity coloring, and adaptive dark/light
-                                    palettes across NSE 45 and S&amp;P 500.
+                                    palettes across all {NSE_FLOW_UNIVERSE.length} live NSE equities.
                                 </p>
                             </div>
 
@@ -485,7 +596,7 @@ export default function HomeDashboard() {
                         <div className="space-y-5">
                             <div className="flex items-center justify-between">
                                 <span className="rounded-lg bg-emerald-600 px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white dark:bg-emerald-500 dark:text-slate-950">
-                                    02 · Capital Sankey
+                                    03 · Capital Sankey
                                 </span>
                                 <span className="text-sm font-extrabold text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-emerald-600 dark:text-slate-400 dark:group-hover:text-emerald-400">
                                     Explore →

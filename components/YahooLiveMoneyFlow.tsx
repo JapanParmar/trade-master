@@ -5,10 +5,9 @@ import Link from "next/link";
 import MoneyFlowChart from "@/components/MoneyFlowChart";
 import TerminalLoader from "@/components/TerminalLoader";
 import {
-    MONEY_FLOW_SAMPLE_DATA,
     type SectorFlowItem,
     type StockFlowItem,
-} from "@/data/moneyFlowData";
+} from "@/lib/moneyFlowTypes";
 import {
     NSE_FLOW_UNIVERSE,
     NSE_UNIVERSE_BY_YAHOO,
@@ -18,7 +17,6 @@ import {
     type YahooQuoteSnapshot,
 } from "@/lib/yahooMoneyFlow";
 
-type DataMode = "live" | "example";
 type WsStatus = "idle" | "loading" | "connecting" | "connected" | "error";
 
 interface SnapshotApiResponse {
@@ -40,7 +38,6 @@ function formatTimeIst(ms: number): string {
 }
 
 export default function YahooLiveMoneyFlow() {
-    const [mode, setMode] = useState<DataMode>("live");
     const [wsStatus, setWsStatus] = useState<WsStatus>("loading");
     const [tickCount, setTickCount] = useState(0);
     const [lastUpdated, setLastUpdated] = useState<string>("");
@@ -94,12 +91,6 @@ export default function YahooLiveMoneyFlow() {
     }, [flushLiveFlow]);
 
     useEffect(() => {
-        if (mode !== "live") {
-            wsRef.current?.close();
-            wsRef.current = null;
-            return;
-        }
-
         let cancelled = false;
         let flushTimer: ReturnType<typeof setInterval> | null = null;
         let syncTimer: ReturnType<typeof setInterval> | null = null;
@@ -240,12 +231,10 @@ export default function YahooLiveMoneyFlow() {
             wsRef.current?.close();
             wsRef.current = null;
         };
-    }, [mode, loadInitialSnapshot, flushLiveFlow]);
-
-    const showingLive = mode === "live" && liveFlow !== null;
+    }, [loadInitialSnapshot, flushLiveFlow]);
 
     const activeDataset = useMemo(() => {
-        if (showingLive && liveFlow) {
+        if (liveFlow) {
             return {
                 sectors: liveFlow.sectors,
                 stocks: liveFlow.stocks,
@@ -254,16 +243,12 @@ export default function YahooLiveMoneyFlow() {
             };
         }
         return {
-            sectors: MONEY_FLOW_SAMPLE_DATA.sectors,
-            stocks: MONEY_FLOW_SAMPLE_DATA.stocks,
-            totalInflow:
-                MONEY_FLOW_SAMPLE_DATA.totalInflow ??
-                MONEY_FLOW_SAMPLE_DATA.sectors.reduce((a, b) => a + b.inflow, 0),
-            totalOutflow:
-                MONEY_FLOW_SAMPLE_DATA.totalOutflow ??
-                MONEY_FLOW_SAMPLE_DATA.sectors.reduce((a, b) => a + b.outflow, 0),
+            sectors: [] as SectorFlowItem[],
+            stocks: [] as StockFlowItem[],
+            totalInflow: 0,
+            totalOutflow: 0,
         };
-    }, [showingLive, liveFlow]);
+    }, [liveFlow]);
 
     const telemetry = useMemo(() => {
         const net = activeDataset.totalInflow - activeDataset.totalOutflow;
@@ -294,9 +279,6 @@ export default function YahooLiveMoneyFlow() {
     }, [activeDataset]);
 
     const statusMeta = (() => {
-        if (mode === "example") {
-            return { dot: undefined, text: undefined };
-        }
         switch (wsStatus) {
             case "connected":
                 return {
@@ -316,7 +298,7 @@ export default function YahooLiveMoneyFlow() {
             case "error":
                 return {
                     dot: "bg-rose-500",
-                    text: liveFlow ? "Snapshot only" : "Offline fallback",
+                    text: liveFlow ? "Snapshot only" : "Feed unavailable",
                 };
             default:
                 return {
@@ -325,9 +307,6 @@ export default function YahooLiveMoneyFlow() {
                 };
         }
     })();
-
-    const toggleMode = () =>
-        setMode((prev) => (prev === "live" ? "example" : "live"));
 
     return (
         <div className="space-y-5">
@@ -387,32 +366,15 @@ export default function YahooLiveMoneyFlow() {
                     </div>
                 </div>
 
-                {/* Controls: Data Mode + Particle Play/Pause + Heatmap Jump */}
+                {/* Controls: Refresh + Particle Play/Pause + Heatmap Jump */}
                 <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start lg:justify-end">
-                    <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
-                        <button
-                            type="button"
-                            onClick={() => setMode("live")}
-                            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
-                                mode === "live"
-                                    ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-                            }`}
-                        >
-                            Live Stream
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setMode("example")}
-                            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition-all sm:px-3 sm:text-xs ${
-                                mode === "example"
-                                    ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-                            }`}
-                        >
-                            Sample
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => void loadInitialSnapshot()}
+                        className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800 transition-colors hover:bg-slate-50 sm:px-3 sm:text-xs dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1b2230]"
+                    >
+                        ↻ Refresh
+                    </button>
 
                     <div className="flex items-center gap-2">
                         <button
@@ -435,14 +397,14 @@ export default function YahooLiveMoneyFlow() {
 
             {/* Primary Sankey Flow Canvas */}
             <div className="relative">
-                {mode === "live" && wsStatus === "loading" && !liveFlow && (
+                {wsStatus === "loading" && !liveFlow && (
                     <TerminalLoader
                         variant="overlay"
                         title="Streaming NSE Capital Flow"
-                        subtitle="Fetching 45 Equities · Yahoo Finance"
+                        subtitle={`Fetching ${NSE_FLOW_UNIVERSE.length} Equities · Yahoo Finance`}
                     />
                 )}
-                {showingLive && liveFlow ? (
+                {liveFlow ? (
                     <MoneyFlowChart
                         sectors={liveFlow.sectors}
                         stocks={liveFlow.stocks}
@@ -451,24 +413,26 @@ export default function YahooLiveMoneyFlow() {
                         badgeLabel={wsStatus === "connected" ? "Live WS" : "Live Snapshot"}
                         statusText={statusMeta.text}
                         statusDotClass={statusMeta.dot}
-                        onBadgeClick={toggleMode}
                         animateParticles={animateParticles}
                         footerNote={`Yahoo Finance · ${NSE_FLOW_UNIVERSE.length} NSE`}
                     />
                 ) : (
-                    <MoneyFlowChart
-                        sectors={MONEY_FLOW_SAMPLE_DATA.sectors}
-                        stocks={MONEY_FLOW_SAMPLE_DATA.stocks}
-                        links={MONEY_FLOW_SAMPLE_DATA.links}
-                        totalInflow={MONEY_FLOW_SAMPLE_DATA.totalInflow}
-                        totalOutflow={MONEY_FLOW_SAMPLE_DATA.totalOutflow}
-                        badgeLabel="Example"
-                        statusText={mode === "live" ? statusMeta.text : undefined}
-                        statusDotClass={mode === "live" ? statusMeta.dot : undefined}
-                        onBadgeClick={toggleMode}
-                        animateParticles={animateParticles}
-                        footerNote="Example data"
-                    />
+                    <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200/90 bg-white p-8 text-center dark:border-[#222b3c] dark:bg-[#0d1118]">
+                        <div className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                            {wsStatus === "error"
+                                ? "Could not load live NSE Money Flow"
+                                : "Connecting to live NSE capital flow..."}
+                        </div>
+                        {wsStatus === "error" && (
+                            <button
+                                type="button"
+                                onClick={() => void loadInitialSnapshot()}
+                                className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                            >
+                                Retry Live Feed
+                            </button>
+                        )}
+                    </div>
                 )}
             </div>
 
