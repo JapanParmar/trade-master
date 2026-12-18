@@ -4,7 +4,7 @@ import React from "react";
 
 export default function DeskEmptyState({
     title = "No matching setups found",
-    description = "Adjust your active filters or lower thresholds to view more market opportunities.",
+    description = "Adjust your active filters or lower thresholds to inspect additional NSE candidates.",
     onReset,
 }: {
     title?: string;
@@ -12,21 +12,21 @@ export default function DeskEmptyState({
     onReset?: () => void;
 }) {
     return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-[#263147] dark:bg-[#0d1118]">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-lg text-slate-600 dark:border-[#263147] dark:bg-[#131823] dark:text-slate-300">
+        <div className="letters-card flex flex-col items-center justify-center border-dashed border-[#bebecc] px-6 py-14 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] text-lg text-[#2597d0] dark:border-[#263147] dark:bg-[#131823]">
                 ⌖
             </div>
-            <h3 className="font-display mt-3 text-base font-extrabold text-slate-950 dark:text-white">
+            <h3 className="font-display mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#070709] dark:text-white">
                 {title}
             </h3>
-            <p className="mt-1 max-w-md text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">
+            <p className="mt-1.5 max-w-md text-[14px] text-[#60606c] dark:text-slate-400">
                 {description}
             </p>
             {onReset && (
                 <button
                     type="button"
                     onClick={onReset}
-                    className="mt-4 rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                    className="letters-pill-cta mt-5 px-5 py-2.5 text-[13px]"
                 >
                     Reset Filters
                 </button>

@@ -34,55 +34,58 @@ export default function DeskFeedHeader({
         : "Syncing...";
 
     return (
-        <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center lg:justify-between dark:border-[#222b3c] dark:bg-[#0d1118]">
-            <div className="space-y-1">
+        <section className="letters-card flex flex-col gap-5 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                        {eyebrow}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                        <span>{eyebrow}</span>
                     </span>
-                    <span className="text-slate-300 dark:text-slate-700">·</span>
+
                     <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${
                             hasQuotes
-                                ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                ? "border-[#bebecc] bg-[#f5f5f5] text-[#070709] dark:border-[#2a3449] dark:bg-[#141a26] dark:text-slate-200"
                                 : "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
                         }`}
                     >
                         <span
                             className={`h-1.5 w-1.5 rounded-full ${
                                 hasQuotes
-                                    ? "bg-emerald-500 animate-pulse"
+                                    ? "bg-[#2597d0] animate-pulse"
                                     : "bg-rose-500"
                             }`}
                         />
                         {hasQuotes
                             ? wsStatus === "connected"
-                                ? `YAHOO WS · ${tickCount} ticks`
-                                : "LIVE SNAPSHOT"
+                                ? `Yahoo WS · ${tickCount} ticks`
+                                : "Live Snapshot"
                             : wsStatus === "loading"
-                              ? "CONNECTING..."
-                              : "FEED OFFLINE"}
+                              ? "Connecting..."
+                              : "Feed Offline"}
                     </span>
-                    <span className="font-mono text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+
+                    <span className="font-mono text-[11px] font-medium text-[#8b8b8b] dark:text-slate-400">
                         {timeLabel}
                     </span>
                 </div>
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+
+                <h1 className="font-display text-2xl font-semibold leading-[1.1] tracking-[-0.04em] text-[#070709] sm:text-[34px] dark:text-white">
                     {title}
                 </h1>
-                <p className="text-xs font-medium text-slate-600 sm:text-sm dark:text-slate-400">
+                <p className="max-w-3xl text-[14px] leading-[1.49] tracking-[-0.01em] text-[#60606c] sm:text-[15px] dark:text-slate-400">
                     {subtitle}
                 </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2.5">
                 <button
                     type="button"
                     onClick={onRefresh}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#263044] dark:bg-[#131823] dark:text-slate-100 dark:hover:bg-[#1b2230]"
+                    className="letters-pill-ghost h-10 gap-1.5 border-[#bebecc] px-4 text-[13px] text-[#070709] dark:border-[#2c364b] dark:text-slate-100"
                 >
-                    <span>↻</span>
-                    <span>Refresh</span>
+                    <span className="text-[#2597d0]">↻</span>
+                    <span>Refresh Feed</span>
                 </button>
             </div>
         </section>

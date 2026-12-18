@@ -4,13 +4,13 @@ import TradingViewHeatmap from "@/components/TradingViewHeatmap";
 
 export default function HeatmapPage() {
     return (
-        <main className="flex-1 w-full bg-[var(--bg-canvas)] p-2.5 text-[var(--text-primary)] sm:p-4">
+        <main className="quant-grid-bg flex-1 w-full p-3 text-[var(--text-primary)] sm:p-5">
             <Suspense
                 fallback={
-                    <div className="flex h-[calc(100dvh-136px)] min-h-[500px] items-center justify-center rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] md:h-[calc(100dvh-92px)]">
+                    <div className="letters-card flex h-[calc(100dvh-136px)] min-h-[500px] items-center justify-center md:h-[calc(100dvh-92px)]">
                         <TerminalLoader
                             title="Building Quant Pulse Matrix"
-                            subtitle="205 NSE F&O Constituents · Squarified Treemap"
+                            subtitle="205 NSE Constituents · Squarified Treemap"
                         />
                     </div>
                 }

@@ -3,20 +3,85 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f3f5f8;
+  /* Letters Style Reference — Colors */
+  --color-obsidian: #070709;
+  --color-paper-white: #ffffff;
+  --color-cloud-gray: #f5f5f5;
+  --color-sky-tint: #d7e6f5;
+  --color-charcoal: #60606c;
+  --color-slate: #8b8b8b;
+  --color-ink: #151515;
+  --color-surgical-blue: #2597d0;
+  --color-sky-gradient: #779bc1;
+  --gradient-sky-gradient: linear-gradient(180deg, #779bc1 0%, #9abfda 58%, #cbdcec 100%);
+
+  /* Semantic Surface & Text Tokens (Light-First Clinical Precision) */
+  --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f8fafc;
-  --bg-muted: #eef2f6;
-  --border-hairline: #dce2ec;
-  --border-strong: #c5cedb;
-  --text-primary: #0a0f1a;
-  --text-secondary: #334155;
-  --text-muted: #5b697e;
-  --accent-primary: #0f766e;
+  --bg-elevated: #f5f5f5;
+  --bg-muted: #f5f5f5;
+  --border-hairline: #e5e5ed;
+  --border-strong: #bebecc;
+  --text-primary: #070709;
+  --text-secondary: #60606c;
+  --text-muted: #8b8b8b;
+  --accent-primary: #2597d0;
   --accent-contrast: #ffffff;
   --bull: #059669;
   --bear: #dc2626;
   --surge: #d97706;
+
+  /* Typography — Scale */
+  --text-caption: 12px;
+  --leading-caption: 1.2;
+  --tracking-caption: -0.01em;
+  --text-body-sm: 14px;
+  --leading-body-sm: 1.4;
+  --tracking-body-sm: -0.01em;
+  --text-body: 16px;
+  --leading-body: 1.49;
+  --tracking-body: -0.01em;
+  --text-body-lg: 18px;
+  --leading-body-lg: 1.4;
+  --tracking-body-lg: -0.01em;
+  --text-subheading: 20px;
+  --leading-subheading: 1.4;
+  --tracking-subheading: -0.04em;
+  --text-heading-sm: 28px;
+  --leading-heading-sm: 1.2;
+  --tracking-heading-sm: -0.04em;
+  --text-heading: 44px;
+  --leading-heading: 1.1;
+  --tracking-heading: -0.04em;
+  --text-display: 80px;
+  --leading-display: 0.9;
+  --tracking-display: -0.04em;
+
+  /* Spacing & Layout */
+  --spacing-unit: 4px;
+  --page-max-width: 1200px;
+
+  /* Border Radius */
+  --radius-cards: 18px;
+  --radius-icons: 8px;
+  --radius-inputs: 12px;
+  --radius-buttons: 100px;
+  --radius-tags: 100px;
+
+  /* Atmospheric Blue-Tinted Shadows */
+  --shadow-subtle: rgba(228, 229, 231, 0.24) 0px 1px 2px 0px;
+  --shadow-subtle-2:
+    rgba(36, 36, 40, 0.1) 0px 1px 2px 0px,
+    rgba(36, 36, 40, 0.09) 0px 3px 3px 0px,
+    rgba(36, 36, 40, 0.05) 0px 6px 4px 0px,
+    rgba(36, 36, 40, 0.01) 0px 11px 4px 0px;
+  --shadow-subtle-3:
+    rgba(23, 107, 197, 0.08) 0px 1px 1px 0px,
+    rgba(23, 107, 197, 0.07) 0px 3px 3px 0px;
+  --shadow-xl:
+    rgba(16, 55, 132, 0.03) 0px 17px 37px 0px,
+    rgba(16, 55, 132, 0.03) 0px 67px 67px 0px,
+    rgba(16, 55, 132, 0.02) 0px 150px 90px 0px;
 }
 
 .dark {
@@ -29,18 +94,29 @@
   --text-primary: #f4f7fb;
   --text-secondary: #cbd5e1;
   --text-muted: #8b99b0;
-  --accent-primary: #10b981;
-  --accent-contrast: #04120d;
+  --accent-primary: #2597d0;
+  --accent-contrast: #ffffff;
   --bull: #10b981;
   --bear: #f43f5e;
   --surge: #f59e0b;
 }
 
 @theme inline {
+  --color-obsidian: #070709;
+  --color-paper-white: #ffffff;
+  --color-cloud-gray: #f5f5f5;
+  --color-sky-tint: #d7e6f5;
+  --color-charcoal: #60606c;
+  --color-slate: #8b8b8b;
+  --color-ink: #151515;
+  --color-surgical-blue: #2597d0;
+  --color-sky-gradient: #779bc1;
+
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space), var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-open-runde), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-handwriting: var(--font-the-doctor), cursive, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -55,8 +131,9 @@ html.dark {
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 180ms ease, color 180ms ease;
@@ -66,23 +143,98 @@ body {
   font-family: var(--font-display);
 }
 
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.font-handwriting {
+  font-family: var(--font-handwriting);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural grid background utility */
+/* Letters Design System Utilities */
+.letters-sky-hero {
+  background: linear-gradient(180deg, #779bc1 0%, #9abfda 58%, #cbdcec 100%);
+}
+
+.letters-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(190, 190, 204, 0.45);
+  box-shadow: var(--shadow-xl);
+}
+
+.dark .letters-card {
+  background-color: #0d1118;
+  border-color: #222b3c;
+  box-shadow: none;
+}
+
+.letters-pill-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  background-color: #070709;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-subtle-2);
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.letters-pill-cta:hover {
+  background-color: #151515;
+  transform: translateY(-1px);
+}
+
+.dark .letters-pill-cta {
+  background-color: #ffffff;
+  color: #070709;
+}
+
+.dark .letters-pill-cta:hover {
+  background-color: #e6eef8;
+}
+
+.letters-pill-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  border: 1px solid #070709;
+  background-color: transparent;
+  color: #070709;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.letters-pill-ghost:hover {
+  background-color: rgba(7, 7, 9, 0.04);
+}
+
+.dark .letters-pill-ghost {
+  border-color: #323d52;
+  color: #f4f7fb;
+}
+
+.dark .letters-pill-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Clean Clinical Workspace Surface (replaces heavy grid) */
 .quant-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-color: #f5f5f5;
 }
 
 .dark .quant-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-color: #07090d;
 }
 
 @keyframes quantBarPulse {

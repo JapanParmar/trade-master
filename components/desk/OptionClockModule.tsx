@@ -78,9 +78,9 @@ function getBiasTone(bias: OptionClockSlot["dominantBias"]) {
         };
     }
     return {
-        fill: "#f59e0b",
-        badge: "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300",
-        text: "text-amber-600 dark:text-amber-300",
+        fill: "#2597d0",
+        badge: "border-[#2597d0]/40 bg-[#d7e6f5]/60 text-[#070709] dark:border-[#2597d0]/35 dark:bg-[#2597d0]/15 dark:text-sky-300",
+        text: "text-[#2597d0]",
     };
 }
 
@@ -165,31 +165,33 @@ export default function OptionClockModule() {
     return (
         <div className="space-y-5">
             {/* Header + Index Selector */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center lg:justify-between dark:border-[#222b3c] dark:bg-[#0d1118]">
-                <div className="space-y-1">
+            <section className="letters-card flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+                <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                            01 · Live Time-Sliced Options &amp; Spot Flow
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                            <span>01 · Time-Sliced Options Flow</span>
                         </span>
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                            YAHOO 15M LIVE
+                        <span className="rounded-full border border-[#bebecc] bg-[#f5f5f5] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#070709] dark:border-[#283144] dark:bg-[#141a26] dark:text-slate-200">
+                            Yahoo 15m Live
                         </span>
-                        <span className="font-mono text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="font-mono text-[11px] text-[#8b8b8b]">
                             {updatedIst}
                         </span>
                     </div>
-                    <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+                    <h1 className="font-display text-2xl font-semibold leading-[1.1] tracking-[-0.04em] text-[#070709] sm:text-[34px] dark:text-white">
                         Option Clock
                     </h1>
-                    <p className="text-xs font-medium text-slate-600 sm:text-sm dark:text-slate-400">
-                        Select any market-day time slice on the clock dial to inspect live intraday index expansion and ATM strike Call/Put flow posture.
+                    <p className="max-w-2xl text-[14px] leading-[1.49] text-[#60606c] sm:text-[15px] dark:text-slate-400">
+                        Select any market-day time slice on the dial to inspect intraday index
+                        expansion and ATM strike Call/Put positioning.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                     {spotPrice > 0 && (
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-extrabold dark:border-[#242e42] dark:bg-[#131823]">
-                            <span className="text-slate-950 dark:text-white">
+                        <div className="rounded-full border border-[#e5e5ed] bg-[#f5f5f5] px-4 py-2 font-mono text-xs font-semibold dark:border-[#242e42] dark:bg-[#131823]">
+                            <span className="text-[#070709] dark:text-white">
                                 {inrFmt.format(spotPrice)}
                             </span>{" "}
                             <span
@@ -208,7 +210,7 @@ export default function OptionClockModule() {
                     <div
                         role="group"
                         aria-label="Select option index"
-                        className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-[#242e42] dark:bg-[#131822]"
+                        className="inline-flex h-10 items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-1 dark:border-[#242e42] dark:bg-[#131822]"
                     >
                         {INDEX_OPTIONS.map((idx) => {
                             const active = selectedIndex === idx;
@@ -222,10 +224,10 @@ export default function OptionClockModule() {
                                         setHasError(false);
                                         setSelectedIndex(idx);
                                     }}
-                                    className={`h-full rounded-lg px-3.5 font-mono text-xs font-extrabold transition-all ${
+                                    className={`h-full rounded-full px-3.5 font-mono text-xs font-semibold transition-all ${
                                         active
-                                            ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                            : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                            ? "bg-[#070709] text-white shadow-[var(--shadow-subtle-2)] dark:bg-white dark:text-[#070709]"
+                                            : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                                     }`}
                                 >
                                     {idx}
@@ -237,7 +239,8 @@ export default function OptionClockModule() {
                     <button
                         type="button"
                         onClick={triggerReload}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 hover:bg-slate-50 dark:border-[#263044] dark:bg-[#131823] dark:text-slate-100"
+                        aria-label="Reload option clock"
+                        className="letters-pill-ghost h-10 w-10 border-[#bebecc] text-sm text-[#2597d0] dark:border-[#263044]"
                     >
                         ↻
                     </button>
@@ -255,7 +258,7 @@ export default function OptionClockModule() {
             ) : (
                 <>
                     {/* Timeframe Quick Scrubber Strip */}
-                    <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                    <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
                         {slots.map((slot) => {
                             const active = slot.id === activeSlot.id;
                             const tone = getBiasTone(slot.dominantBias);
@@ -264,14 +267,14 @@ export default function OptionClockModule() {
                                     key={slot.id}
                                     type="button"
                                     onClick={() => setSelectedSlotId(slot.id)}
-                                    className={`rounded-xl border p-3 text-left transition-all ${
+                                    className={`rounded-[16px] border p-3.5 text-left transition-all ${
                                         active
-                                            ? "border-emerald-500 bg-slate-950 text-white shadow-sm dark:border-emerald-400 dark:bg-[#162133]"
-                                            : "border-slate-200/90 bg-white hover:border-slate-400 dark:border-[#222b3c] dark:bg-[#0d1118] dark:hover:border-[#34425c]"
+                                            ? "border-[#070709] bg-[#070709] text-white shadow-[var(--shadow-subtle-2)] dark:border-white dark:bg-[#162133]"
+                                            : "border-[#e5e5ed] bg-white hover:border-[#bebecc] dark:border-[#222b3c] dark:bg-[#0d1118] dark:hover:border-[#34425c]"
                                     }`}
                                 >
                                     <div className="flex items-center justify-between gap-1">
-                                        <span className="font-mono text-[11px] font-extrabold">
+                                        <span className="font-mono text-[11px] font-semibold">
                                             {slot.windowLabel}
                                         </span>
                                         <span
@@ -280,15 +283,15 @@ export default function OptionClockModule() {
                                         />
                                     </div>
                                     <div
-                                        className={`mt-1 truncate text-[11px] font-bold ${
+                                        className={`mt-1 truncate text-[11px] font-medium ${
                                             active
-                                                ? "text-slate-300"
-                                                : "text-slate-500 dark:text-slate-400"
+                                                ? "text-white/75"
+                                                : "text-[#60606c] dark:text-slate-400"
                                         }`}
                                     >
                                         {slot.sessionPhase}
                                     </div>
-                                    <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] font-extrabold tabular-nums">
+                                    <div className="mt-2 flex items-center justify-between font-mono text-[11px] font-semibold tabular-nums">
                                         <span
                                             className={
                                                 slot.spotMovePct >= 0
@@ -303,7 +306,7 @@ export default function OptionClockModule() {
                                             {slot.spotMovePct >= 0 ? "+" : ""}
                                             {slot.spotMovePct.toFixed(2)}%
                                         </span>
-                                        <span className={active ? "text-slate-300" : "text-slate-400"}>
+                                        <span className={active ? "text-white/70" : "text-[#8b8b8b]"}>
                                             {slot.barCount} bars
                                         </span>
                                     </div>
@@ -314,12 +317,12 @@ export default function OptionClockModule() {
 
                     {/* Main Interactive Clock + Institutional Flow Breakdown */}
                     <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-                        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm xl:col-span-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
+                        <div className="letters-card flex flex-col items-center justify-center p-6 xl:col-span-5">
                             <div className="mb-3 flex w-full items-center justify-between">
-                                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#60606c] dark:text-slate-400">
                                     Interactive Market Clock
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-[11px] text-[#8b8b8b]">
                                     Click any wedge
                                 </span>
                             </div>
@@ -337,7 +340,7 @@ export default function OptionClockModule() {
                                         r="146"
                                         fill="none"
                                         stroke="currentColor"
-                                        className="text-slate-200 dark:text-[#1d2638]"
+                                        className="text-[#e5e5ed] dark:text-[#1d2638]"
                                         strokeWidth="1.5"
                                     />
 
@@ -370,7 +373,7 @@ export default function OptionClockModule() {
                                                 <path
                                                     d={path}
                                                     fill={tone.fill}
-                                                    fillOpacity={isSelected ? 0.92 : 0.28}
+                                                    fillOpacity={isSelected ? 0.92 : 0.25}
                                                     stroke={tone.fill}
                                                     strokeWidth={isSelected ? 2 : 1}
                                                 />
@@ -378,10 +381,10 @@ export default function OptionClockModule() {
                                                     x={labelPos.x}
                                                     y={labelPos.y - 3}
                                                     textAnchor="middle"
-                                                    className={`fill-current font-mono text-[10px] font-extrabold ${
+                                                    className={`fill-current font-mono text-[10px] font-bold ${
                                                         isSelected
-                                                            ? "text-slate-950"
-                                                            : "text-slate-700 dark:text-slate-200"
+                                                            ? "text-[#070709]"
+                                                            : "text-[#070709] dark:text-slate-200"
                                                     }`}
                                                 >
                                                     {slot.id.split("-")[0]}
@@ -390,10 +393,10 @@ export default function OptionClockModule() {
                                                     x={labelPos.x}
                                                     y={labelPos.y + 9}
                                                     textAnchor="middle"
-                                                    className={`fill-current font-mono text-[9px] font-bold ${
+                                                    className={`fill-current font-mono text-[9px] font-semibold ${
                                                         isSelected
-                                                            ? "text-slate-900"
-                                                            : "text-slate-500 dark:text-slate-400"
+                                                            ? "text-[#070709]"
+                                                            : "text-[#60606c] dark:text-slate-400"
                                                     }`}
                                                 >
                                                     {slot.spotMovePct >= 0 ? "+" : ""}
@@ -407,14 +410,14 @@ export default function OptionClockModule() {
                                         cx="160"
                                         cy="160"
                                         r="74"
-                                        className="fill-slate-50 stroke-slate-200 dark:fill-[#111724] dark:stroke-[#263147]"
+                                        className="fill-[#f5f5f5] stroke-[#e5e5ed] dark:fill-[#111724] dark:stroke-[#263147]"
                                         strokeWidth="1.5"
                                     />
                                     <text
                                         x="160"
                                         y="140"
                                         textAnchor="middle"
-                                        className="fill-current font-mono text-[10px] font-extrabold text-slate-500 dark:text-slate-400"
+                                        className="fill-current font-mono text-[10px] font-semibold text-[#60606c] dark:text-slate-400"
                                     >
                                         {selectedIndex}
                                     </text>
@@ -422,7 +425,7 @@ export default function OptionClockModule() {
                                         x="160"
                                         y="160"
                                         textAnchor="middle"
-                                        className="fill-current font-mono text-[13px] font-extrabold text-slate-950 dark:text-white"
+                                        className="fill-current font-mono text-[13px] font-bold text-[#070709] dark:text-white"
                                     >
                                         {activeSlot.windowLabel}
                                     </text>
@@ -430,7 +433,7 @@ export default function OptionClockModule() {
                                         x="160"
                                         y="179"
                                         textAnchor="middle"
-                                        className={`fill-current font-mono text-[11px] font-extrabold ${activeTone.text}`}
+                                        className={`fill-current font-mono text-[11px] font-bold ${activeTone.text}`}
                                     >
                                         {activeSlot.dominantBias.toUpperCase()}
                                     </text>
@@ -438,7 +441,7 @@ export default function OptionClockModule() {
                                         x="160"
                                         y="196"
                                         textAnchor="middle"
-                                        className="fill-current font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400"
+                                        className="fill-current font-mono text-[10px] font-semibold text-[#60606c] dark:text-slate-400"
                                     >
                                         {inrFmt.format(activeSlot.closePrice)}
                                     </text>
@@ -446,51 +449,51 @@ export default function OptionClockModule() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm xl:col-span-7 dark:border-[#222b3c] dark:bg-[#0d1118]">
+                        <div className="letters-card flex flex-col justify-between gap-4 p-6 xl:col-span-7">
                             <div className="space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3 dark:border-[#1e2738]">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e5ed] pb-4 dark:border-[#1e2738]">
                                     <div>
-                                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                                        <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                             {activeSlot.sessionPhase} · {activeSlot.windowLabel}
                                         </div>
-                                        <h2 className="font-display mt-0.5 text-lg font-extrabold text-slate-950 sm:text-xl dark:text-white">
+                                        <h2 className="font-display mt-0.5 text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
                                             {activeSlot.headlineMove}
                                         </h2>
                                     </div>
                                     <span
-                                        className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-extrabold ${activeTone.badge}`}
+                                        className={`rounded-full border px-3 py-1 font-mono text-xs font-semibold ${activeTone.badge}`}
                                     >
                                         {activeSlot.dominantBias}
                                     </span>
                                 </div>
 
-                                <p className="text-xs font-medium leading-relaxed text-slate-600 sm:text-sm dark:text-slate-300">
+                                <p className="text-[14px] leading-[1.49] text-[#60606c] dark:text-slate-300">
                                     {activeSlot.playerSummary}
                                 </p>
 
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-[#1f283a] dark:bg-[#121723]">
-                                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <div className="rounded-[12px] bg-[#f5f5f5] p-3.5 dark:bg-[#121723]">
+                                        <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                             Bullish Impulse
                                         </div>
-                                        <div className="mt-1 font-mono text-base font-extrabold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                        <div className="mt-1 font-mono text-base font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
                                             {activeSlot.bullishVolPct}%
                                         </div>
                                     </div>
-                                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-[#1f283a] dark:bg-[#121723]">
-                                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <div className="rounded-[12px] bg-[#f5f5f5] p-3.5 dark:bg-[#121723]">
+                                        <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                             Bearish Impulse
                                         </div>
-                                        <div className="mt-1 font-mono text-base font-extrabold text-rose-600 tabular-nums dark:text-rose-400">
+                                        <div className="mt-1 font-mono text-base font-semibold text-rose-600 tabular-nums dark:text-rose-400">
                                             {activeSlot.bearishVolPct}%
                                         </div>
                                     </div>
-                                    <div className="col-span-2 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 sm:col-span-1 dark:border-[#1f283a] dark:bg-[#121723]">
-                                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                            Window Spot Return
+                                    <div className="col-span-2 rounded-[12px] bg-[#f5f5f5] p-3.5 sm:col-span-1 dark:bg-[#121723]">
+                                        <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#8b8b8b]">
+                                            Window Return
                                         </div>
                                         <div
-                                            className={`mt-1 font-mono text-base font-extrabold tabular-nums ${
+                                            className={`mt-1 font-mono text-base font-semibold tabular-nums ${
                                                 activeSlot.spotMovePct >= 0
                                                     ? "text-emerald-700 dark:text-emerald-400"
                                                     : "text-rose-600 dark:text-rose-400"
@@ -503,26 +506,25 @@ export default function OptionClockModule() {
                                 </div>
                             </div>
 
-                            <div className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-[#1f283a]">
-                                <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:border-[#1f283a] dark:bg-[#111622] dark:text-slate-400">
+                            <div className="overflow-hidden rounded-[12px] border border-[#e5e5ed] dark:border-[#1f283a]">
+                                <div className="flex items-center justify-between border-b border-[#e5e5ed] bg-[#f5f5f5] px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#60606c] dark:border-[#1f283a] dark:bg-[#111622] dark:text-slate-400">
                                     <span>Strike-Wise Call Supply vs Put Support</span>
-                                    <span className="font-mono text-[10px] text-slate-400">
-                                        Mirrored Pressure Bars
+                                    <span className="font-mono text-[10px] text-[#8b8b8b]">
+                                        Mirrored Flow Bars
                                     </span>
                                 </div>
-                                <div className="divide-y divide-slate-200/70 dark:divide-[#1a2232]">
+                                <div className="divide-y divide-[#e5e5ed] dark:divide-[#1a2232]">
                                     {activeSlot.strikes.map((row) => (
                                         <div
                                             key={row.strike}
-                                            className="grid grid-cols-12 items-center gap-2 px-3 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-[#121824]"
+                                            className="grid grid-cols-12 items-center gap-2 px-3.5 py-2.5 text-xs hover:bg-[#f5f5f5]/60 dark:hover:bg-[#121824]"
                                         >
-                                            {/* Left: Call Flow Bar */}
                                             <div className="col-span-4 flex flex-col items-end gap-1">
-                                                <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-rose-600 dark:text-rose-400">
+                                                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">
                                                     <span className="hidden sm:inline">{row.callAction}</span>
                                                     <span className="font-mono">{row.callFlowScore}</span>
                                                 </div>
-                                                <div className="flex h-1.5 w-full justify-end overflow-hidden rounded-full bg-slate-200 dark:bg-[#1c2436]">
+                                                <div className="flex h-1.5 w-full justify-end overflow-hidden rounded-full bg-[#f5f5f5] dark:bg-[#1c2436]">
                                                     <div
                                                         style={{ width: `${row.callFlowScore}%` }}
                                                         className="h-full rounded-full bg-rose-500"
@@ -530,23 +532,21 @@ export default function OptionClockModule() {
                                                 </div>
                                             </div>
 
-                                            {/* Center: Strike */}
                                             <div className="col-span-4 text-center">
-                                                <span className="inline-block rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-extrabold text-slate-950 dark:border-[#263147] dark:bg-[#141b29] dark:text-white">
+                                                <span className="inline-block rounded-full border border-[#e5e5ed] bg-[#f5f5f5] px-3 py-1 font-mono text-xs font-semibold text-[#070709] dark:border-[#263147] dark:bg-[#141b29] dark:text-white">
                                                     {inrFmt.format(row.strike)}
                                                 </span>
                                             </div>
 
-                                            {/* Right: Put Flow Bar */}
                                             <div className="col-span-4 flex flex-col items-start gap-1">
-                                                <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
+                                                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400">
                                                     <span className="font-mono">{row.putFlowScore}</span>
                                                     <span className="hidden sm:inline">{row.putAction}</span>
                                                 </div>
-                                                <div className="flex h-1.5 w-full justify-start overflow-hidden rounded-full bg-slate-200 dark:bg-[#1c2436]">
+                                                <div className="flex h-1.5 w-full justify-start overflow-hidden rounded-full bg-[#f5f5f5] dark:bg-[#1c2436]">
                                                     <div
                                                         style={{ width: `${row.putFlowScore}%` }}
-                                                        className="h-full rounded-full bg-emerald-500"
+                                                        className="h-full rounded-full bg-emerald-600"
                                                     />
                                                 </div>
                                             </div>

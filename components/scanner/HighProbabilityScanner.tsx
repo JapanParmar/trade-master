@@ -6,6 +6,7 @@ import React, {
     useState,
     useSyncExternalStore,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import CustomLookupBar from "@/components/CustomLookupBar";
 import Filters from "@/components/scanner/Filters";
 import ScannerSkeleton from "@/components/scanner/ScannerSkeleton";
@@ -108,9 +109,15 @@ function formatIstTime(ms: number | null): string {
 }
 
 export default function HighProbabilityScanner() {
+    const searchParams = useSearchParams();
+    const initialQuery = searchParams.get("q") ?? "";
     const feed = useLiveNseFeed();
     const [viewMode, setViewMode] = useState<ViewMode>("table");
-    const [filters, setFilters] = useState<ScannerFilters>(DEFAULT_FILTERS);
+    const [filters, setFilters] = useState<ScannerFilters>(() => ({
+        ...DEFAULT_FILTERS,
+        minScore: initialQuery ? 0 : DEFAULT_FILTERS.minScore,
+        searchQuery: initialQuery,
+    }));
     const [sortField, setSortField] = useState<SortField>("confluenceScore");
     const [sortAsc, setSortAsc] = useState(false);
 
@@ -139,7 +146,6 @@ export default function HighProbabilityScanner() {
 
     const niftyChangePct = feed.nifty?.changePercent ?? 0;
 
-    // Score the live NSE universe
     const allScoredStocks = useMemo<ScoredScannerStock[]>(() => {
         if (feed.quotes.length === 0) return [];
         const inputs = buildLiveScannerInputs(feed.quotes, niftyChangePct);
@@ -260,52 +266,50 @@ export default function HighProbabilityScanner() {
 
     return (
         <div className="space-y-5">
-            {/* Institutional Header + Live Controls */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center lg:justify-between dark:border-[#222b3c] dark:bg-[#0d1118]">
-                <div className="space-y-1.5">
+            {/* Clinical Header + Live Controls */}
+            <section className="letters-card flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+                <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                            Intraday Confluence Engine
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                            <span>Intraday Confluence Engine</span>
                         </span>
-                        <span className="text-slate-300 dark:text-slate-700">·</span>
+
                         <span
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10.5px] font-bold ${
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${
                                 isLiveConnected
-                                    ? feed.wsStatus === "connected"
-                                        ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
-                                        : "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300"
+                                    ? "border-[#bebecc] bg-[#f5f5f5] text-[#070709] dark:border-[#2a3449] dark:bg-[#141a26] dark:text-slate-200"
                                     : "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
                             }`}
                         >
                             <span
                                 className={`h-1.5 w-1.5 rounded-full ${
                                     isLiveConnected
-                                        ? feed.wsStatus === "connected"
-                                            ? "bg-emerald-500 animate-pulse"
-                                            : "bg-sky-500 animate-pulse"
+                                        ? "bg-[#2597d0] animate-pulse"
                                         : "bg-rose-500"
                                 }`}
                             />
                             {isLiveConnected
                                 ? feed.wsStatus === "connected"
-                                    ? `YAHOO WS · ${feed.tickCount} ticks`
-                                    : "LIVE SNAPSHOT"
+                                    ? `Yahoo WS · ${feed.tickCount} ticks`
+                                    : "Live Snapshot"
                                 : feed.isInitialLoading
-                                  ? "CONNECTING..."
-                                  : "FEED OFFLINE"}
+                                  ? "Connecting..."
+                                  : "Feed Offline"}
                         </span>
-                        <span className="font-mono text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+
+                        <span className="font-mono text-[11px] text-[#8b8b8b]">
                             {formatIstTime(feed.lastUpdatedMs)}
                         </span>
                     </div>
 
-                    <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+                    <h1 className="font-display text-2xl font-semibold leading-[1.1] tracking-[-0.04em] text-[#070709] sm:text-[34px] dark:text-white">
                         High Probability Scanner
                     </h1>
 
-                    <p className="text-xs font-medium text-slate-600 sm:text-sm dark:text-slate-400">
-                        Live multi-factor scoring:{" "}
-                        <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                    <p className="text-[14px] text-[#60606c] dark:text-slate-400">
+                        Multi-factor scoring:{" "}
+                        <span className="font-mono font-medium text-[#070709] dark:text-slate-200">
                             RS {SCANNER_WEIGHTS.relativeStrength * 100}% · Vol{" "}
                             {SCANNER_WEIGHTS.volumeExpansion * 100}% · OI{" "}
                             {SCANNER_WEIGHTS.oiBuildup * 100}% · Structure{" "}
@@ -315,46 +319,43 @@ export default function HighProbabilityScanner() {
                     </p>
                 </div>
 
-                {/* Right Controls: Nifty Benchmark, View Toggle, Refresh */}
+                {/* Right Controls */}
                 <div className="flex flex-wrap items-center gap-2.5">
                     {feed.nifty && (
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-[#222c40] dark:bg-[#131823]">
-                            <div className="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">
-                                Nifty 50 Benchmark
-                            </div>
-                            <div className="flex items-baseline gap-2 font-mono text-xs font-extrabold tabular-nums">
-                                <span className="text-slate-950 dark:text-white">
-                                    {new Intl.NumberFormat("en-IN", {
-                                        maximumFractionDigits: 2,
-                                    }).format(feed.nifty.price)}
-                                </span>
-                                <span
-                                    className={
-                                        feed.nifty.changePercent >= 0
-                                            ? "text-emerald-700 dark:text-emerald-400"
-                                            : "text-rose-600 dark:text-rose-400"
-                                    }
-                                >
-                                    {feed.nifty.changePercent >= 0 ? "+" : ""}
-                                    {feed.nifty.changePercent.toFixed(2)}%
-                                </span>
-                            </div>
+                        <div className="rounded-full border border-[#e5e5ed] bg-[#f5f5f5] px-4 py-1.5 dark:border-[#222c40] dark:bg-[#131823]">
+                            <span className="mr-2 text-[10px] font-medium uppercase tracking-wider text-[#8b8b8b]">
+                                Nifty 50
+                            </span>
+                            <span className="font-mono text-xs font-semibold text-[#070709] tabular-nums dark:text-white">
+                                {new Intl.NumberFormat("en-IN", {
+                                    maximumFractionDigits: 2,
+                                }).format(feed.nifty.price)}
+                            </span>{" "}
+                            <span
+                                className={`font-mono text-xs font-semibold tabular-nums ${
+                                    feed.nifty.changePercent >= 0
+                                        ? "text-emerald-700 dark:text-emerald-400"
+                                        : "text-rose-600 dark:text-rose-400"
+                                }`}
+                            >
+                                {feed.nifty.changePercent >= 0 ? "+" : ""}
+                                {feed.nifty.changePercent.toFixed(2)}%
+                            </span>
                         </div>
                     )}
 
-                    {/* Table / Cards View Toggle */}
                     <div
                         role="group"
                         aria-label="View mode"
-                        className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]"
+                        className="inline-flex h-10 items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-1 dark:border-[#242e42] dark:bg-[#131822]"
                     >
                         <button
                             type="button"
                             onClick={() => setViewMode("table")}
-                            className={`h-full rounded-lg px-2.5 text-xs font-extrabold transition-all ${
+                            className={`h-full rounded-full px-3.5 text-xs font-medium transition-all ${
                                 viewMode === "table"
-                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#232c3f] dark:text-white"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                    ? "bg-[#070709] text-white shadow-2xs dark:bg-white dark:text-[#070709]"
+                                    : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
                             Table
@@ -362,10 +363,10 @@ export default function HighProbabilityScanner() {
                         <button
                             type="button"
                             onClick={() => setViewMode("cards")}
-                            className={`h-full rounded-lg px-2.5 text-xs font-extrabold transition-all ${
+                            className={`h-full rounded-full px-3.5 text-xs font-medium transition-all ${
                                 viewMode === "cards"
-                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#232c3f] dark:text-white"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                    ? "bg-[#070709] text-white shadow-2xs dark:bg-white dark:text-[#070709]"
+                                    : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
                             Cards
@@ -375,120 +376,119 @@ export default function HighProbabilityScanner() {
                     <button
                         type="button"
                         onClick={() => void feed.refresh()}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 transition-colors hover:bg-slate-50 dark:border-[#263044] dark:bg-[#131823] dark:text-slate-100 dark:hover:bg-[#1b2230]"
+                        className="letters-pill-ghost h-10 gap-1.5 border-[#bebecc] px-4 text-xs text-[#070709] dark:border-[#263044] dark:text-slate-100"
                     >
-                        <span>↻</span>
+                        <span className="text-[#2597d0]">↻</span>
                         <span className="hidden sm:inline">Refresh</span>
                     </button>
                 </div>
             </section>
 
-            {/* Loading, Error, or Live Results */}
             {feed.isInitialLoading ? (
                 <ScannerSkeleton viewMode={viewMode} />
             ) : feed.hasError && feed.quotes.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-rose-300/60 bg-white px-6 py-14 text-center dark:border-rose-500/30 dark:bg-[#0d1118]">
-                    <h2 className="font-display text-lg font-extrabold text-slate-950 dark:text-white">
+                <div className="letters-card flex flex-col items-center justify-center px-6 py-14 text-center">
+                    <h2 className="font-display text-lg font-semibold text-[#070709] dark:text-white">
                         Unable to Reach Live Yahoo Finance Feed
                     </h2>
-                    <p className="mt-1 max-w-md text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">
+                    <p className="mt-1 max-w-md text-sm text-[#60606c] dark:text-slate-400">
                         Check your network connection and retry to stream live NSE stock quotes.
                     </p>
                     <button
                         type="button"
                         onClick={() => void feed.refresh()}
-                        className="mt-4 rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                        className="letters-pill-cta mt-4 px-5 py-2.5 text-xs"
                     >
                         Retry Live Feed
                     </button>
                 </div>
             ) : (
                 <>
-                    {/* Top Summary KPI Bar */}
+                    {/* Summary KPI Strip */}
                     <section
                         aria-label="Scanner summary metrics"
-                        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+                        className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
                     >
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Total Stocks Scanned
                             </div>
-                            <div className="mt-1.5 flex items-baseline gap-2">
-                                <span className="font-mono text-2xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                            <div className="mt-2 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                     {summaryMetrics.totalScanned}
                                 </span>
-                                <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
+                                <span className="font-mono text-xs text-[#60606c] dark:text-slate-400">
                                     ({filteredStocks.length} shown)
                                 </span>
                             </div>
-                            <div className="mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <div className="mt-1 text-xs text-[#60606c] dark:text-slate-400">
                                 {summaryMetrics.setups65Plus} setups scoring ≥ 65
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-emerald-200/90 bg-white p-4 shadow-sm dark:border-emerald-500/25 dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 High Conviction (80+)
                             </div>
-                            <div className="mt-1.5 flex items-baseline gap-2">
-                                <span className="font-mono text-2xl font-extrabold text-emerald-700 tabular-nums dark:text-emerald-400">
+                            <div className="mt-2 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                     {summaryMetrics.highConviction}
                                 </span>
-                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                                <span className="rounded-full bg-[#d7e6f5] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/20 dark:text-sky-300">
                                     A+ TIER
                                 </span>
                             </div>
-                            <div className="mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <div className="mt-1 text-xs text-[#60606c] dark:text-slate-400">
                                 Multi-factor institutional alignment
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 <span>Long vs Short Bias</span>
-                                <span className="font-mono text-slate-700 dark:text-slate-300">
+                                <span className="font-mono text-[#070709] dark:text-slate-300">
                                     {summaryMetrics.longPct}% BULL
                                 </span>
                             </div>
-                            <div className="mt-1.5 flex items-baseline gap-3 font-mono text-xl font-extrabold tabular-nums">
+                            <div className="mt-2 flex items-baseline gap-3 font-mono text-xl font-semibold tabular-nums">
                                 <span className="text-emerald-700 dark:text-emerald-400">
                                     ▲ {summaryMetrics.longCount}
                                 </span>
-                                <span className="text-slate-300 dark:text-slate-700">/</span>
+                                <span className="text-[#bebecc] dark:text-slate-700">/</span>
                                 <span className="text-rose-600 dark:text-rose-400">
                                     ▼ {summaryMetrics.shortCount}
                                 </span>
                             </div>
-                            <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-rose-500/30">
+                            <div className="mt-2.5 flex h-1.5 w-full overflow-hidden rounded-full bg-rose-500/20">
                                 <div
                                     style={{ width: `${summaryMetrics.longPct}%` }}
-                                    className="h-full bg-emerald-500 transition-all duration-300"
+                                    className="h-full bg-emerald-600 transition-all duration-300"
                                 />
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Top Ranked Setup
                             </div>
                             {filteredStocks[0] ? (
                                 <>
-                                    <div className="mt-1.5 flex items-center justify-between gap-2">
-                                        <span className="font-display truncate text-lg font-extrabold text-slate-950 dark:text-white">
+                                    <div className="mt-2 flex items-center justify-between gap-2">
+                                        <span className="font-display truncate text-lg font-semibold text-[#070709] dark:text-white">
                                             {filteredStocks[0].symbol}
                                         </span>
-                                        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                                        <span className="rounded-full bg-[#070709] px-2.5 py-0.5 font-mono text-xs font-semibold text-white dark:bg-white dark:text-[#070709]">
                                             {filteredStocks[0].confluenceScore}
                                         </span>
                                     </div>
-                                    <div className="mt-1 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                    <div className="mt-1 truncate text-xs text-[#60606c] dark:text-slate-400">
                                         {filteredStocks[0].direction} ·{" "}
                                         {filteredStocks[0].structureStatus} ·{" "}
                                         {filteredStocks[0].volumeExpansion.toFixed(2)}x Vol
                                     </div>
                                 </>
                             ) : (
-                                <div className="mt-2 text-xs font-semibold text-slate-400">
+                                <div className="mt-2 text-xs text-[#8b8b8b]">
                                     No setups match active filters
                                 </div>
                             )}
@@ -511,16 +511,16 @@ export default function HighProbabilityScanner() {
                     />
 
                     {filteredStocks.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-[#273247] dark:bg-[#0d1118]">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-xl dark:border-[#263147] dark:bg-[#131823]">
+                        <div className="letters-card flex flex-col items-center justify-center border-dashed border-[#bebecc] px-6 py-14 text-center">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] text-xl text-[#2597d0] dark:border-[#263147] dark:bg-[#131823]">
                                 ⌖
                             </div>
-                            <h2 className="font-display mt-3 text-lg font-extrabold text-slate-950 dark:text-white">
+                            <h2 className="font-display mt-4 text-lg font-semibold text-[#070709] dark:text-white">
                                 No Stocks Match Your Confluence Criteria
                             </h2>
-                            <p className="mt-1 max-w-md text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">
+                            <p className="mt-1.5 max-w-md text-sm text-[#60606c] dark:text-slate-400">
                                 Try lowering the Minimum Score threshold below{" "}
-                                <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
+                                <span className="font-mono font-semibold text-[#070709] dark:text-slate-200">
                                     {filters.minScore}
                                 </span>
                                 , loosening Volume Expansion, or resetting sector/OI filters.
@@ -535,7 +535,7 @@ export default function HighProbabilityScanner() {
                                                 minScore: 0,
                                             }))
                                         }
-                                        className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-extrabold text-slate-800 transition-colors hover:bg-slate-100 dark:border-[#283349] dark:bg-[#141a26] dark:text-slate-200 dark:hover:bg-[#1c2434]"
+                                        className="letters-pill-ghost border-[#bebecc] px-4 py-2 text-xs text-[#070709] dark:border-[#283349] dark:text-slate-200"
                                     >
                                         Show All Scores (0+)
                                     </button>
@@ -543,7 +543,7 @@ export default function HighProbabilityScanner() {
                                 <button
                                     type="button"
                                     onClick={() => setFilters(DEFAULT_FILTERS)}
-                                    className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                                    className="letters-pill-cta px-5 py-2 text-xs"
                                 >
                                     Reset to Default (65+)
                                 </button>

@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useSyncExternalStore } f
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "trademaster-theme";
+const STORAGE_KEY = "trademaster-letters-theme";
 const listeners = new Set<() => void>();
 
 function emitChange() {
@@ -14,7 +14,7 @@ function emitChange() {
 }
 
 function readDomTheme(): ThemeMode {
-    if (typeof document === "undefined") return "dark";
+    if (typeof document === "undefined") return "light";
     return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
@@ -54,7 +54,7 @@ function subscribeTheme(listener: () => void): () => void {
 }
 
 function getServerTheme(): ThemeMode {
-    return "dark";
+    return "light";
 }
 
 interface ThemeContextValue {
@@ -65,8 +65,8 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-    theme: "dark",
-    isDark: true,
+    theme: "light",
+    isDark: false,
     setTheme: () => {},
     toggleTheme: () => {},
 });

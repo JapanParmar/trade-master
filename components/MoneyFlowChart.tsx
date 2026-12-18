@@ -1234,29 +1234,29 @@ export default function MoneyFlowChart({
         <section
             ref={containerRef}
             aria-label={title}
-            className={`relative w-full rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118] ${className}`}
+            className={`letters-card relative w-full ${className}`}
         >
             {/* Header & Legend */}
-            <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 px-3.5 py-3 sm:gap-3 sm:px-7 sm:py-3.5 dark:border-[#1c2434]">
+            <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e5e5ed] px-4 py-3.5 sm:gap-3 sm:px-7 dark:border-[#1c2434]">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-5">
-                    <div className="flex items-center gap-2 text-slate-950 sm:gap-2.5 dark:text-white">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
+                    <div className="flex items-center gap-2.5 text-[#070709] dark:text-white">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[#e5e5ed] bg-[#f5f5f5] text-[#2597d0] dark:border-[#253044] dark:bg-[#141a26]">
                             <FlowWaveIcon className="h-4 w-4" />
                         </span>
-                        <h2 className="font-display text-sm font-extrabold tracking-tight text-slate-950 sm:text-base dark:text-white">
+                        <h2 className="font-display text-sm font-semibold tracking-tight text-[#070709] sm:text-base dark:text-white">
                             {title}
                         </h2>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-600 sm:gap-x-4 sm:text-xs dark:text-slate-400">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#60606c] sm:gap-x-4 sm:text-xs dark:text-slate-400">
                         <span>Thickness = ₹ flow</span>
                         <span>Speed = RVOL</span>
-                        <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                        <span className="inline-flex items-center gap-1.5 text-[#070709] dark:text-slate-200">
                             <span className="relative inline-flex h-2.5 w-2.5 items-center justify-center">
-                                <span className="absolute inset-0 rounded-full bg-amber-500/50 blur-[2px]" />
-                                <span className="relative h-2 w-2 rounded-full bg-amber-600 dark:bg-amber-400" />
+                                <span className="absolute inset-0 rounded-full bg-[#2597d0]/40 blur-[2px]" />
+                                <span className="relative h-2 w-2 rounded-full bg-[#2597d0]" />
                             </span>
-                            <SurgeBoltIcon className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                            <SurgeBoltIcon className="h-3.5 w-3.5 text-[#2597d0]" />
                             <span>Glow = surge</span>
                         </span>
                     </div>
@@ -1264,7 +1264,7 @@ export default function MoneyFlowChart({
 
                 <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     {statusText && (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:px-2.5 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131924] dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e5ed] bg-[#f5f5f5] px-3 py-1 font-mono text-[10.5px] font-medium text-[#070709] sm:text-[11px] dark:border-[#242e42] dark:bg-[#131924] dark:text-slate-300">
                             {statusDotClass && (
                                 <span className={`h-2 w-2 rounded-full ${statusDotClass}`} />
                             )}
@@ -1277,14 +1277,14 @@ export default function MoneyFlowChart({
                             <button
                                 type="button"
                                 onClick={onBadgeClick}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-900 transition-colors hover:bg-amber-100 sm:px-3 sm:py-1.5 sm:text-xs dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] transition-colors hover:bg-[#f5f5f5] sm:px-3.5 sm:text-xs dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200"
                             >
-                                <FlaskIcon className="h-3.5 w-3.5" />
+                                <FlaskIcon className="h-3.5 w-3.5 text-[#2597d0]" />
                                 {badgeLabel}
                             </button>
                         ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-900 sm:px-3 sm:py-1.5 sm:text-xs dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
-                                <FlaskIcon className="h-3.5 w-3.5" />
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] sm:px-3.5 sm:text-xs dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                                <FlaskIcon className="h-3.5 w-3.5 text-[#2597d0]" />
                                 {badgeLabel}
                             </span>
                         ))}
@@ -1293,7 +1293,7 @@ export default function MoneyFlowChart({
                         onClick={() => setIsCollapsed((prev) => !prev)}
                         aria-expanded={!isCollapsed}
                         title={isCollapsed ? "Expand money flow" : "Collapse money flow"}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 dark:border-[#242e42] dark:text-slate-400 dark:hover:bg-[#1a2232] dark:hover:text-white"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#bebecc] text-[#60606c] transition-colors hover:bg-[#f5f5f5] hover:text-[#070709] dark:border-[#242e42] dark:text-slate-400 dark:hover:bg-[#1a2232] dark:hover:text-white"
                     >
                         <PanelToggleIcon collapsed={isCollapsed} className="h-4 w-4" />
                     </button>

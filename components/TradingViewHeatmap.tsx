@@ -928,38 +928,38 @@ export default function TradingViewHeatmap() {
     return (
         <div
             ref={rootRef}
-            className={`flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950 shadow-lg dark:border-[#222a3a] dark:bg-[#0b0e14] dark:text-[#e6edf7] ${
+            className={`letters-card flex w-full flex-col overflow-hidden text-[#070709] dark:text-[#e6edf7] ${
                 viewMode === "matrix"
                     ? "h-[calc(100dvh-136px)] min-h-[500px] md:h-[calc(100dvh-92px)] md:min-h-[620px]"
                     : "min-h-[500px]"
             }`}
         >
             {/* Top Market Breadth & Telemetry Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/90 bg-slate-50/90 px-3 py-2 sm:px-4 sm:py-2.5 dark:border-[#1e2636] dark:bg-[#0f131c]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e5e5ed] bg-[#f5f5f5] px-3.5 py-2.5 sm:px-5 dark:border-[#1e2636] dark:bg-[#0f131c]">
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-[3px] bg-emerald-500" />
-                        <span className="font-display text-xs font-extrabold tracking-tight text-slate-950 sm:text-sm dark:text-white">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#2597d0]" />
+                        <span className="font-display text-xs font-semibold tracking-tight text-[#070709] sm:text-sm dark:text-white">
                             QUANT PULSE MATRIX
                         </span>
                     </div>
 
                     {/* Breadth Progress Pill */}
                     {activeStocks.length > 0 && (
-                        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] sm:gap-2 sm:px-2.5 sm:text-xs dark:border-[#252f42] dark:bg-[#141925]">
-                            <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
+                        <div className="flex items-center gap-1.5 rounded-full border border-[#e5e5ed] bg-white px-2.5 py-1 text-[11px] sm:gap-2 sm:px-3 sm:text-xs dark:border-[#252f42] dark:bg-[#141925]">
+                            <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                                 {breadthStats.advancers}▲
                             </span>
-                            <div className="flex h-2 w-14 overflow-hidden rounded-full bg-rose-500/30 sm:w-20">
+                            <div className="flex h-2 w-14 overflow-hidden rounded-full bg-rose-500/20 sm:w-20">
                                 <div
                                     style={{ width: `${breadthStats.advPct}%` }}
                                     className="h-full bg-emerald-600 dark:bg-emerald-400"
                                 />
                             </div>
-                            <span className="font-mono font-extrabold text-rose-600 dark:text-rose-400">
+                            <span className="font-mono font-semibold text-rose-600 dark:text-rose-400">
                                 {breadthStats.decliners}▼
                             </span>
-                            <span className="hidden border-l border-slate-200 pl-2 font-mono text-[11px] font-bold text-slate-600 sm:inline dark:border-[#273247] dark:text-slate-300">
+                            <span className="hidden border-l border-[#e5e5ed] pl-2 font-mono text-[11px] font-medium text-[#60606c] sm:inline dark:border-[#273247] dark:text-slate-300">
                                 AVG {breadthStats.avgChange >= 0 ? "+" : ""}
                                 {breadthStats.avgChange.toFixed(2)}%
                             </span>
@@ -972,7 +972,7 @@ export default function TradingViewHeatmap() {
                             <button
                                 type="button"
                                 onClick={() => setSearchQuery(breadthStats.topGainer!.symbol)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-extrabold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
                             >
                                 <span>TOP</span>
                                 <span>{breadthStats.topGainer.symbol}</span>
@@ -981,7 +981,7 @@ export default function TradingViewHeatmap() {
                             <button
                                 type="button"
                                 onClick={() => setSearchQuery(breadthStats.topLoser!.symbol)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-mono text-[11px] font-extrabold text-rose-800 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 font-mono text-[11px] font-semibold text-rose-800 transition-colors hover:bg-rose-100 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
                             >
                                 <span>LOW</span>
                                 <span>{breadthStats.topLoser.symbol}</span>
@@ -991,17 +991,17 @@ export default function TradingViewHeatmap() {
                     )}
                 </div>
 
-                {/* Color Legend Scale (responsive across all sizes) */}
+                {/* Color Legend Scale */}
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                    <span className="hidden font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:inline dark:text-slate-400">
+                    <span className="hidden font-mono text-[10px] font-medium uppercase tracking-wider text-[#8b8b8b] sm:inline dark:text-slate-400">
                         Intensity
                     </span>
-                    <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 shadow-2xs dark:border-[#273145]">
+                    <div className="flex items-center overflow-hidden rounded-full border border-[#e5e5ed] shadow-2xs dark:border-[#273145]">
                         {legendSteps.map((step) => (
                             <div
                                 key={step.label}
                                 style={{ backgroundColor: step.color, color: step.fg }}
-                                className="px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold tabular-nums sm:px-2 sm:text-[10.5px]"
+                                className="px-2 py-0.5 font-mono text-[9.5px] font-semibold tabular-nums sm:px-2.5 sm:text-[10.5px]"
                             >
                                 {step.label}
                             </div>
@@ -1011,23 +1011,23 @@ export default function TradingViewHeatmap() {
             </div>
 
             {/* Command Control Deck */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 text-xs sm:px-4 dark:border-[#1e2636] dark:bg-[#0b0e14]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e5ed] bg-white px-3.5 py-2.5 text-xs sm:px-5 dark:border-[#1e2636] dark:bg-[#0b0e14]">
                 <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2">
                     {/* Live Universe Badge */}
-                    <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-extrabold text-emerald-800 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>NSE {NSE_FLOW_UNIVERSE.length} · LIVE</span>
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] sm:text-xs dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0] animate-pulse" />
+                        <span>NSE {NSE_FLOW_UNIVERSE.length} · Live</span>
                     </div>
 
-                    {/* View Mode Switcher (Matrix Treemap vs Responsive Cards) */}
-                    <div className="flex items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
+                    {/* View Mode Switcher */}
+                    <div className="flex items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
                         <button
                             type="button"
                             onClick={() => setViewMode("matrix")}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:text-xs ${
+                            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all sm:text-xs ${
                                 viewMode === "matrix"
-                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#1f2838] dark:text-white"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                    ? "bg-[#070709] text-white shadow-2xs dark:bg-white dark:text-[#070709]"
+                                    : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
                             Matrix
@@ -1035,10 +1035,10 @@ export default function TradingViewHeatmap() {
                         <button
                             type="button"
                             onClick={() => setViewMode("cards")}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition-all sm:text-xs ${
+                            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all sm:text-xs ${
                                 viewMode === "cards"
-                                    ? "bg-white text-slate-950 shadow-xs dark:bg-[#1f2838] dark:text-white"
-                                    : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                    ? "bg-[#070709] text-white shadow-2xs dark:bg-white dark:text-[#070709]"
+                                    : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                             }`}
                         >
                             Cards
@@ -1229,13 +1229,13 @@ export default function TradingViewHeatmap() {
 
                 {/* Right Side: Live Status + Money Flow Link + Fullscreen */}
                 <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-                    <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10.5px] font-bold text-slate-700 sm:text-[11px] dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
+                    <div className="flex items-center gap-1.5 rounded-full border border-[#e5e5ed] bg-[#f5f5f5] px-3 py-1 font-mono text-[10.5px] font-medium text-[#070709] sm:text-[11px] dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300">
                         <span
                             className={`h-2 w-2 rounded-full ${
                                 wsStatus === "connected"
-                                    ? "bg-emerald-500 animate-pulse"
+                                    ? "bg-[#2597d0] animate-pulse"
                                     : wsStatus === "loading" || wsStatus === "connecting"
-                                      ? "bg-amber-500 animate-pulse"
+                                      ? "bg-[#2597d0] animate-pulse"
                                       : "bg-rose-500"
                             }`}
                         />
@@ -1253,7 +1253,7 @@ export default function TradingViewHeatmap() {
                     <div className="flex items-center gap-2">
                         <Link
                             href="/money-flow"
-                            className="rounded-lg border border-slate-200 bg-slate-950 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                            className="letters-pill-cta px-3.5 py-1.5 text-xs"
                         >
                             Money Flow →
                         </Link>
@@ -1263,7 +1263,7 @@ export default function TradingViewHeatmap() {
                             onClick={toggleFullscreen}
                             title="Toggle fullscreen"
                             aria-label="Toggle fullscreen"
-                            className="hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-extrabold text-slate-700 transition-colors hover:bg-slate-100 sm:inline-flex dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300 dark:hover:text-white"
+                            className="hidden rounded-full border border-[#bebecc] bg-white px-2.5 py-1 text-xs font-medium text-[#070709] transition-colors hover:bg-[#f5f5f5] sm:inline-flex dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-300 dark:hover:text-white"
                         >
                             ⛶
                         </button>

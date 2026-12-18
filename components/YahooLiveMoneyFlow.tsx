@@ -282,17 +282,17 @@ export default function YahooLiveMoneyFlow() {
         switch (wsStatus) {
             case "connected":
                 return {
-                    dot: "bg-emerald-500 animate-pulse",
+                    dot: "bg-[#2597d0] animate-pulse",
                     text: `Yahoo WS · ${tickCount} ticks${lastUpdated ? ` · ${lastUpdated}` : ""}`,
                 };
             case "connecting":
                 return {
-                    dot: "bg-amber-500 animate-pulse",
+                    dot: "bg-[#2597d0] animate-pulse",
                     text: "Connecting WS...",
                 };
             case "loading":
                 return {
-                    dot: "bg-sky-500 animate-pulse",
+                    dot: "bg-[#2597d0] animate-pulse",
                     text: "Fetching NSE quotes...",
                 };
             case "error":
@@ -302,7 +302,7 @@ export default function YahooLiveMoneyFlow() {
                 };
             default:
                 return {
-                    dot: "bg-slate-400",
+                    dot: "bg-[#8b8b8b]",
                     text: "WS closed",
                 };
         }
@@ -310,26 +310,27 @@ export default function YahooLiveMoneyFlow() {
 
     return (
         <div className="space-y-5">
-            {/* Institutional Flow Telemetry Deck */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 lg:flex-row lg:items-center lg:justify-between lg:px-6 dark:border-[#222b3c] dark:bg-[#0d1118]">
+            {/* Clinical Flow Telemetry Deck */}
+            <section className="letters-card flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
                     <div>
-                        <div className="font-mono text-[10.5px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                            Institutional Flow Desk
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-0.5 text-[11px] font-medium text-[#070709] dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                            <span>Capital Flow Desk</span>
                         </div>
-                        <h1 className="font-display text-lg font-extrabold tracking-tight text-slate-950 sm:text-2xl dark:text-white">
+                        <h1 className="font-display mt-2 text-2xl font-semibold leading-[1.1] tracking-[-0.04em] text-[#070709] sm:text-[32px] dark:text-white">
                             Sector-to-Stock Capital Stream
                         </h1>
                     </div>
 
                     {/* KPI Pills */}
                     <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 sm:px-3.5 dark:border-[#222b3c] dark:bg-[#131823]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <div className="rounded-[12px] bg-[#f5f5f5] px-4 py-2.5 dark:bg-[#131823]">
+                            <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Net Delta
                             </div>
                             <div
-                                className={`font-mono text-sm font-extrabold tabular-nums sm:text-base ${
+                                className={`font-mono text-sm font-semibold tabular-nums sm:text-base ${
                                     telemetry.net >= 0
                                         ? "text-emerald-700 dark:text-emerald-400"
                                         : "text-rose-600 dark:text-rose-400"
@@ -340,14 +341,14 @@ export default function YahooLiveMoneyFlow() {
                             </div>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 sm:px-3.5 dark:border-[#222b3c] dark:bg-[#131823]">
-                            <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:gap-4 dark:text-slate-400">
+                        <div className="rounded-[12px] bg-[#f5f5f5] px-4 py-2.5 dark:bg-[#131823]">
+                            <div className="flex items-center justify-between gap-2 text-[10.5px] font-medium uppercase tracking-wider text-[#8b8b8b] sm:gap-4">
                                 <span>Flow Balance</span>
-                                <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                                     {telemetry.inflowPct}% IN
                                 </span>
                             </div>
-                            <div className="mt-1.5 flex h-2 w-full min-w-[80px] overflow-hidden rounded-full bg-rose-500/30 sm:w-28">
+                            <div className="mt-1.5 flex h-2 w-full min-w-[80px] overflow-hidden rounded-full bg-rose-500/20 sm:w-28">
                                 <div
                                     style={{ width: `${telemetry.inflowPct}%` }}
                                     className="h-full bg-emerald-600 dark:bg-emerald-400"
@@ -355,11 +356,11 @@ export default function YahooLiveMoneyFlow() {
                             </div>
                         </div>
 
-                        <div className="col-span-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 sm:col-span-1 sm:px-3.5 dark:border-amber-500/25 dark:bg-amber-500/10">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                        <div className="col-span-2 rounded-[12px] bg-[#d7e6f5]/55 px-4 py-2.5 sm:col-span-1 dark:bg-[#2597d0]/15">
+                            <div className="text-[10.5px] font-medium uppercase tracking-wider text-[#60606c] dark:text-sky-300">
                                 Surge Sectors
                             </div>
-                            <div className="font-mono text-sm font-extrabold text-amber-900 tabular-nums sm:text-base dark:text-amber-300">
+                            <div className="font-mono text-sm font-semibold text-[#070709] tabular-nums sm:text-base dark:text-white">
                                 {telemetry.surgeSectors.length} ACTIVE
                             </div>
                         </div>
@@ -371,23 +372,24 @@ export default function YahooLiveMoneyFlow() {
                     <button
                         type="button"
                         onClick={() => void loadInitialSnapshot()}
-                        className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800 transition-colors hover:bg-slate-50 sm:px-3 sm:text-xs dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1b2230]"
+                        className="letters-pill-ghost h-9 border-[#bebecc] px-3.5 text-xs text-[#070709] dark:border-[#242e42] dark:text-slate-200"
                     >
-                        ↻ Refresh
+                        <span className="mr-1 text-[#2597d0]">↻</span>
+                        <span>Refresh</span>
                     </button>
 
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={() => setAnimateParticles((p) => !p)}
-                            className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800 transition-colors hover:bg-slate-50 sm:px-3 sm:text-xs dark:border-[#242e42] dark:bg-[#131822] dark:text-slate-200 dark:hover:bg-[#1b2230]"
+                            className="letters-pill-ghost h-9 border-[#bebecc] px-3.5 text-xs text-[#070709] dark:border-[#242e42] dark:text-slate-200"
                         >
                             {animateParticles ? "⏸ Pause" : "▶ Play"}
                         </button>
 
                         <Link
                             href="/heatmap"
-                            className="rounded-xl border border-slate-200 bg-slate-950 px-3 py-1.5 text-[11px] font-extrabold text-white transition-colors hover:bg-slate-800 sm:px-3.5 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                            className="letters-pill-cta h-9 px-4 text-xs"
                         >
                             Heatmap →
                         </Link>
@@ -417,8 +419,8 @@ export default function YahooLiveMoneyFlow() {
                         footerNote={`Yahoo Finance · ${NSE_FLOW_UNIVERSE.length} NSE`}
                     />
                 ) : (
-                    <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200/90 bg-white p-8 text-center dark:border-[#222b3c] dark:bg-[#0d1118]">
-                        <div className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                    <div className="letters-card flex min-h-[380px] flex-col items-center justify-center gap-3 p-8 text-center">
+                        <div className="font-display text-base font-semibold text-[#070709] dark:text-white">
                             {wsStatus === "error"
                                 ? "Could not load live NSE Money Flow"
                                 : "Connecting to live NSE capital flow..."}
@@ -427,7 +429,7 @@ export default function YahooLiveMoneyFlow() {
                             <button
                                 type="button"
                                 onClick={() => void loadInitialSnapshot()}
-                                className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                                className="letters-pill-cta px-5 py-2.5 text-xs"
                             >
                                 Retry Live Feed
                             </button>
@@ -437,14 +439,14 @@ export default function YahooLiveMoneyFlow() {
             </div>
 
             {/* Bottom Flow Leaders & Sector Net Breakdown */}
-            <section className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {/* Top Inflow Stocks */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <div className="letters-card p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                             ▲ Top Inflow Leaders
                         </h3>
-                        <span className="font-mono text-[11px] font-bold text-slate-400">
+                        <span className="font-mono text-[11px] font-medium text-[#8b8b8b]">
                             ₹ CRORES
                         </span>
                     </div>
@@ -452,19 +454,19 @@ export default function YahooLiveMoneyFlow() {
                         {telemetry.topInflowStocks.map((st) => (
                             <div
                                 key={st.symbol}
-                                className="flex items-center justify-between rounded-xl border border-emerald-200/70 bg-emerald-50/50 px-3 py-2 dark:border-emerald-500/20 dark:bg-emerald-500/10"
+                                className="flex items-center justify-between rounded-[12px] bg-[#f5f5f5] px-3.5 py-2.5 dark:bg-emerald-500/10"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-extrabold text-slate-950 dark:text-white">
+                                    <span className="text-xs font-semibold text-[#070709] dark:text-white">
                                         {st.symbol}
                                     </span>
                                     {st.surge && (
-                                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
+                                        <span className="rounded-full bg-[#d7e6f5] px-2 py-0.5 text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/20 dark:text-sky-300">
                                             ⚡ SURGE
                                         </span>
                                     )}
                                 </div>
-                                <span className="font-mono text-xs font-extrabold text-emerald-700 tabular-nums dark:text-emerald-300">
+                                <span className="font-mono text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">
                                     +₹{inrFmt.format(Math.round(st.value))} cr
                                 </span>
                             </div>
@@ -473,12 +475,12 @@ export default function YahooLiveMoneyFlow() {
                 </div>
 
                 {/* Top Outflow Stocks */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                <div className="letters-card p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                             ▼ Top Outflow Pressure
                         </h3>
-                        <span className="font-mono text-[11px] font-bold text-slate-400">
+                        <span className="font-mono text-[11px] font-medium text-[#8b8b8b]">
                             ₹ CRORES
                         </span>
                     </div>
@@ -486,19 +488,19 @@ export default function YahooLiveMoneyFlow() {
                         {telemetry.topOutflowStocks.map((st) => (
                             <div
                                 key={st.symbol}
-                                className="flex items-center justify-between rounded-xl border border-rose-200/70 bg-rose-50/50 px-3 py-2 dark:border-rose-500/20 dark:bg-rose-500/10"
+                                className="flex items-center justify-between rounded-[12px] bg-[#f5f5f5] px-3.5 py-2.5 dark:bg-rose-500/10"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-extrabold text-slate-950 dark:text-white">
+                                    <span className="text-xs font-semibold text-[#070709] dark:text-white">
                                         {st.symbol}
                                     </span>
                                     {st.surge && (
-                                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
+                                        <span className="rounded-full bg-[#d7e6f5] px-2 py-0.5 text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/20 dark:text-sky-300">
                                             ⚡ SURGE
                                         </span>
                                     )}
                                 </div>
-                                <span className="font-mono text-xs font-extrabold text-rose-600 tabular-nums dark:text-rose-300">
+                                <span className="font-mono text-xs font-semibold text-rose-600 tabular-nums dark:text-rose-300">
                                     -₹{inrFmt.format(Math.round(st.value))} cr
                                 </span>
                             </div>
@@ -507,12 +509,12 @@ export default function YahooLiveMoneyFlow() {
                 </div>
 
                 {/* Net Sector Leaders */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm md:col-span-2 xl:col-span-1 dark:border-[#222b3c] dark:bg-[#0d1118]">
-                    <div className="mb-3 flex items-center justify-between">
-                        <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
+                <div className="letters-card p-6 md:col-span-2 xl:col-span-1">
+                    <div className="mb-4 flex items-center justify-between">
+                        <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#070709] dark:text-white">
                             Top Net Sector Flows
                         </h3>
-                        <span className="font-mono text-[11px] font-bold text-slate-400">
+                        <span className="font-mono text-[11px] font-medium text-[#8b8b8b]">
                             NET ₹ CR
                         </span>
                     </div>
@@ -524,18 +526,18 @@ export default function YahooLiveMoneyFlow() {
                                 <Link
                                     key={sec.id}
                                     href={`/heatmap?sector=${encodeURIComponent(sec.id)}`}
-                                    className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2 transition-colors hover:border-slate-400 dark:border-[#20293a] dark:bg-[#131823] dark:hover:border-emerald-500/40"
+                                    className="flex items-center justify-between rounded-[12px] bg-[#f5f5f5] px-3.5 py-2.5 transition-colors hover:bg-[#d7e6f5]/50 dark:bg-[#131823] dark:hover:bg-[#1a2232]"
                                 >
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                                        <span className="text-xs font-semibold text-[#070709] dark:text-white">
                                             {sec.name}
                                         </span>
                                         {sec.surge && (
-                                            <span className="h-2 w-2 rounded-full bg-amber-500" />
+                                            <span className="h-2 w-2 rounded-full bg-[#2597d0]" />
                                         )}
                                     </div>
                                     <span
-                                        className={`font-mono text-xs font-extrabold tabular-nums ${
+                                        className={`font-mono text-xs font-semibold tabular-nums ${
                                             pos
                                                 ? "text-emerald-700 dark:text-emerald-400"
                                                 : "text-rose-600 dark:text-rose-400"

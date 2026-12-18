@@ -41,9 +41,9 @@ export default function SectorScopeModule() {
     return (
         <div className="space-y-5">
             <DeskFeedHeader
-                eyebrow="05 · TradeFinder Sector R-Factor Matrix"
+                eyebrow="05 · Sector R-Factor Matrix"
                 title="Sector Scope"
-                subtitle="Visualizes live sector leadership by average R-Factor and expands directly into each sector's strongest big-player stocks."
+                subtitle="Rank live NSE sector leadership by average R-Factor and expand any sector to inspect its strongest advancing stocks."
                 wsStatus={feed.wsStatus}
                 hasQuotes={feed.quotes.length > 0}
                 tickCount={feed.tickCount}
@@ -67,29 +67,29 @@ export default function SectorScopeModule() {
                         onRemove={feed.removeCustomSymbol}
                     />
 
-                    {/* Visual Sector R-Factor Bar Chart (TradeFinder-style top chart) */}
+                    {/* Sector Momentum Histogram */}
                     {filteredSectors.length > 0 && (
-                        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <section className="letters-card p-5 sm:p-6">
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                         Sector Momentum Histogram
                                     </div>
-                                    <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                                    <h2 className="font-display mt-0.5 text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
                                         Top Sectors by Avg R-Factor
                                     </h2>
                                 </div>
 
-                                <div className="inline-flex h-8 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
+                                <div className="inline-flex h-9 items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-1 dark:border-[#242e42] dark:bg-[#131822]">
                                     {(["All", "Bullish", "Bearish"] as const).map((b) => (
                                         <button
                                             key={b}
                                             type="button"
                                             onClick={() => setBiasFilter(b)}
-                                            className={`h-full rounded-lg px-2.5 text-xs font-extrabold ${
+                                            className={`h-full rounded-full px-3 text-xs font-medium transition-colors ${
                                                 biasFilter === b
-                                                    ? "bg-slate-950 text-white dark:bg-emerald-500 dark:text-slate-950"
-                                                    : "text-slate-600 dark:text-slate-400"
+                                                    ? "bg-[#070709] text-white dark:bg-white dark:text-[#070709]"
+                                                    : "text-[#60606c] dark:text-slate-400"
                                             }`}
                                         >
                                             {b}
@@ -98,7 +98,7 @@ export default function SectorScopeModule() {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                                 {filteredSectors.slice(0, 12).map((sec) => {
                                     const isBull = sec.bias === "Bullish";
                                     const barPct = Math.round((sec.avgRFactor / maxRFactor) * 100);
@@ -108,31 +108,31 @@ export default function SectorScopeModule() {
                                             key={sec.sectorId}
                                             type="button"
                                             onClick={() => setExpandedSectorId(sec.sectorId)}
-                                            className={`rounded-xl border p-2.5 text-left transition-all ${
+                                            className={`rounded-[12px] border p-3 text-left transition-all ${
                                                 selected
-                                                    ? "border-emerald-500/60 bg-emerald-50/40 dark:bg-[#131d2b]"
-                                                    : "border-slate-200/80 bg-slate-50/60 hover:border-slate-300 dark:border-[#1e2738] dark:bg-[#111622]"
+                                                    ? "border-[#070709] bg-[#d7e6f5]/45 dark:border-[#2597d0]/60 dark:bg-[#131d2b]"
+                                                    : "border-[#e5e5ed] bg-[#f5f5f5]/80 hover:border-[#bebecc] dark:border-[#1e2738] dark:bg-[#111622]"
                                             }`}
                                         >
-                                            <div className="flex items-center justify-between text-xs font-extrabold">
-                                                <span className="truncate text-slate-950 dark:text-white">
+                                            <div className="flex items-center justify-between text-xs font-semibold">
+                                                <span className="truncate text-[#070709] dark:text-white">
                                                     {sec.sectorName}
                                                 </span>
-                                                <span className="font-mono text-cyan-700 dark:text-cyan-300">
+                                                <span className="font-mono text-[#2597d0]">
                                                     RF {sec.avgRFactor.toFixed(2)}
                                                 </span>
                                             </div>
-                                            <div className="mt-1.5 flex items-center gap-2">
-                                                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-[#1c2536]">
+                                            <div className="mt-2 flex items-center gap-2">
+                                                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white dark:bg-[#1c2536]">
                                                     <div
                                                         style={{ width: `${barPct}%` }}
                                                         className={`h-full rounded-full ${
-                                                            isBull ? "bg-emerald-500" : "bg-rose-500"
+                                                            isBull ? "bg-[#2597d0]" : "bg-rose-500"
                                                         }`}
                                                     />
                                                 </div>
                                                 <span
-                                                    className={`w-14 text-right font-mono text-[11px] font-extrabold tabular-nums ${
+                                                    className={`w-14 text-right font-mono text-[11px] font-semibold tabular-nums ${
                                                         isBull
                                                             ? "text-emerald-700 dark:text-emerald-400"
                                                             : "text-rose-600 dark:text-rose-400"
@@ -163,10 +163,10 @@ export default function SectorScopeModule() {
                                 return (
                                     <div
                                         key={sector.sectorId}
-                                        className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-all dark:bg-[#0d1118] ${
+                                        className={`letters-card overflow-hidden transition-all ${
                                             isExpanded
-                                                ? "border-emerald-500/50"
-                                                : "border-slate-200/90 dark:border-[#222b3c]"
+                                                ? "border-[#070709]/40 dark:border-[#2597d0]/50"
+                                                : ""
                                         }`}
                                     >
                                         <button
@@ -179,31 +179,30 @@ export default function SectorScopeModule() {
                                                 )
                                             }
                                             aria-expanded={isExpanded}
-                                            className="flex w-full flex-col gap-3 p-4 text-left hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:hover:bg-[#111723]"
+                                            className="flex w-full flex-col gap-3 p-5 text-left hover:bg-[#f5f5f5]/50 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:hover:bg-[#111723]"
                                         >
                                             <div className="flex items-center gap-3">
-                                                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 font-mono text-xs font-extrabold text-slate-700 dark:bg-[#192132] dark:text-slate-200">
+                                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f5] font-mono text-xs font-semibold text-[#070709] dark:bg-[#192132] dark:text-slate-200">
                                                     #{idx + 1}
                                                 </span>
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                                                        <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[#070709] dark:text-white">
                                                             {sector.sectorName}
                                                         </h2>
                                                         <span
-                                                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-extrabold ${
+                                                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
                                                                 isBull
                                                                     ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                                                     : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                                                             }`}
                                                         >
-                                                            {sector.advancers}A /{" "}
-                                                            {sector.decliners}D
+                                                            {sector.advancers}A / {sector.decliners}D
                                                         </span>
                                                     </div>
-                                                    <div className="mt-1 font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                                    <div className="mt-1 font-mono text-[11px] text-[#60606c] dark:text-slate-400">
                                                         Avg R-Factor:{" "}
-                                                        <span className="text-cyan-700 dark:text-cyan-300">
+                                                        <span className="font-semibold text-[#2597d0]">
                                                             {sector.avgRFactor.toFixed(2)}
                                                         </span>{" "}
                                                         · {sector.stocks.length} stocks
@@ -211,9 +210,9 @@ export default function SectorScopeModule() {
                                                 </div>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center gap-5 font-mono text-xs font-extrabold tabular-nums">
+                                            <div className="flex flex-wrap items-center gap-5 font-mono text-xs font-semibold tabular-nums">
                                                 <div>
-                                                    <div className="text-[9.5px] uppercase text-slate-400">
+                                                    <div className="text-[10px] uppercase text-[#8b8b8b]">
                                                         Avg %
                                                     </div>
                                                     <div
@@ -228,15 +227,15 @@ export default function SectorScopeModule() {
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <div className="text-[9.5px] uppercase text-slate-400">
+                                                    <div className="text-[10px] uppercase text-[#8b8b8b]">
                                                         Avg RVOL
                                                     </div>
-                                                    <div className="text-amber-600 dark:text-amber-300">
+                                                    <div className="text-[#2597d0]">
                                                         {sector.avgRvol.toFixed(2)}x
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <div className="text-[9.5px] uppercase text-slate-400">
+                                                    <div className="text-[10px] uppercase text-[#8b8b8b]">
                                                         Net Flow
                                                     </div>
                                                     <div
@@ -247,29 +246,26 @@ export default function SectorScopeModule() {
                                                         }
                                                     >
                                                         {sector.netFlowCr >= 0 ? "+" : "-"}₹
-                                                        {inrFmt.format(
-                                                            Math.abs(sector.netFlowCr)
-                                                        )}{" "}
-                                                        Cr
+                                                        {inrFmt.format(Math.abs(sector.netFlowCr))} Cr
                                                     </div>
                                                 </div>
-                                                <span className="text-slate-400">
+                                                <span className="text-[#8b8b8b]">
                                                     {isExpanded ? "▲" : "▼"}
                                                 </span>
                                             </div>
                                         </button>
 
                                         {isExpanded && (
-                                            <div className="border-t border-slate-200/80 bg-slate-50/70 p-4 dark:border-[#1f2839] dark:bg-[#0a0e15]">
+                                            <div className="border-t border-[#e5e5ed] bg-[#f5f5f5]/75 p-5 dark:border-[#1f2839] dark:bg-[#0a0e15]">
                                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                                    <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                                                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#070709] dark:text-slate-200">
                                                         {sector.sectorName} Stocks Ranked by R-Factor
                                                     </span>
                                                     <Link
                                                         href={`/heatmap?sector=${encodeURIComponent(
                                                             sector.sectorId
                                                         )}`}
-                                                        className="text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400"
+                                                        className="text-xs font-medium text-[#070709] hover:underline dark:text-slate-200"
                                                     >
                                                         View Sector Heatmap →
                                                     </Link>
@@ -279,22 +275,22 @@ export default function SectorScopeModule() {
                                                     {sector.stocks.map((st) => (
                                                         <div
                                                             key={st.symbol}
-                                                            className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white p-3 dark:border-[#1f2839] dark:bg-[#111622]"
+                                                            className="flex items-center justify-between rounded-[12px] border border-[#e5e5ed] bg-white p-3.5 dark:border-[#1f2839] dark:bg-[#111622]"
                                                         >
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="font-display text-xs font-extrabold text-slate-950 dark:text-white">
+                                                                    <span className="font-display text-xs font-semibold text-[#070709] dark:text-white">
                                                                         {st.symbol}
                                                                     </span>
                                                                     <span
-                                                                        className={`rounded border px-1.5 py-px text-[10px] font-bold ${getOiBadgeClasses(
+                                                                        className={`rounded-full border px-2 py-px text-[10px] font-medium ${getOiBadgeClasses(
                                                                             st.oiBuildup
                                                                         )}`}
                                                                     >
                                                                         {st.oiBuildup}
                                                                     </span>
                                                                 </div>
-                                                                <div className="mt-1 font-mono text-[11px] font-bold text-slate-500 tabular-nums dark:text-slate-400">
+                                                                <div className="mt-1 font-mono text-[11px] text-[#60606c] tabular-nums dark:text-slate-400">
                                                                     {formatInr(st.ltp)} ·{" "}
                                                                     <span
                                                                         className={
@@ -303,13 +299,8 @@ export default function SectorScopeModule() {
                                                                                 : "text-rose-600 dark:text-rose-400"
                                                                         }
                                                                     >
-                                                                        {st.changePercent >= 0
-                                                                            ? "+"
-                                                                            : ""}
-                                                                        {st.changePercent.toFixed(
-                                                                            2
-                                                                        )}
-                                                                        %
+                                                                        {st.changePercent >= 0 ? "+" : ""}
+                                                                        {st.changePercent.toFixed(2)}%
                                                                     </span>{" "}
                                                                     · {st.rvol.toFixed(2)}x
                                                                 </div>
@@ -317,10 +308,10 @@ export default function SectorScopeModule() {
 
                                                             <div className="flex items-center gap-2">
                                                                 <div className="text-right">
-                                                                    <div className="text-[9.5px] font-extrabold uppercase text-slate-400">
+                                                                    <div className="text-[9.5px] font-medium uppercase text-[#8b8b8b]">
                                                                         R.Factor
                                                                     </div>
-                                                                    <div className="font-mono text-sm font-extrabold text-cyan-700 tabular-nums dark:text-cyan-300">
+                                                                    <div className="font-mono text-sm font-semibold text-[#2597d0] tabular-nums">
                                                                         {st.rFactor.toFixed(2)}
                                                                     </div>
                                                                 </div>
@@ -331,7 +322,7 @@ export default function SectorScopeModule() {
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     title={`View ${st.symbol} chart`}
-                                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10px] font-extrabold text-slate-700 hover:border-emerald-500 dark:border-[#263044] dark:bg-[#141b29] dark:text-slate-200"
+                                                                    className="rounded-full border border-[#bebecc] bg-white px-2.5 py-1 font-mono text-[10px] font-medium text-[#070709] hover:border-[#070709] dark:border-[#263044] dark:bg-[#141b29] dark:text-slate-200"
                                                                 >
                                                                     ↗
                                                                 </a>

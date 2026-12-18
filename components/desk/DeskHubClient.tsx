@@ -75,11 +75,11 @@ export default function DeskHubClient() {
     );
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-6">
             <DeskFeedHeader
-                eyebrow="TradeFinder Pro Desk"
-                title="NSE Live Command Hub"
-                subtitle="Real-time Nifty 50 Index Movers, R-Factor momentum leaders, sector flow & 6 institutional option/equity modules powered by live NSE WebSocket & Yahoo Finance."
+                eyebrow="Trade Master Pro Desk"
+                title="Pro Desk Command Hub"
+                subtitle="Live Nifty 50 index contribution, R-Factor momentum leaders, sector rotation, and six focused analytical workbenches streamed directly from Yahoo Finance."
                 wsStatus={feed.wsStatus}
                 hasQuotes={feed.quotes.length > 0}
                 tickCount={feed.tickCount}
@@ -104,20 +104,20 @@ export default function DeskHubClient() {
                     />
 
                     {/* Top KPI & Market Breadth Strip */}
-                    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Nifty 50 Spot
                             </div>
-                            <div className="mt-1.5 flex items-baseline gap-2">
-                                <span className="font-mono text-2xl font-black text-slate-950 dark:text-white">
+                            <div className="mt-2 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                     {feed.nifty ? formatInr(feed.nifty.price).replace("₹", "") : "—"}
                                 </span>
                                 {feed.nifty && (
                                     <span
-                                        className={`font-mono text-xs font-extrabold ${
+                                        className={`font-mono text-xs font-semibold ${
                                             feed.nifty.changePercent >= 0
-                                                ? "text-emerald-600 dark:text-emerald-400"
+                                                ? "text-emerald-700 dark:text-emerald-400"
                                                 : "text-rose-600 dark:text-rose-400"
                                         }`}
                                     >
@@ -126,102 +126,107 @@ export default function DeskHubClient() {
                                     </span>
                                 )}
                             </div>
-                            <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                            <div className="mt-1.5 text-xs text-[#60606c] dark:text-slate-400">
                                 {feed.nifty
                                     ? `${feed.nifty.change >= 0 ? "+" : ""}${feed.nifty.change.toFixed(2)} pts vs prev close`
                                     : "Waiting for index snapshot"}
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Top-20 Index Contribution
                             </div>
                             <div
-                                className={`mt-1.5 font-mono text-2xl font-black ${
+                                className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
                                     movers.netPoints >= 0
-                                        ? "text-emerald-600 dark:text-emerald-400"
+                                        ? "text-emerald-700 dark:text-emerald-400"
                                         : "text-rose-600 dark:text-rose-400"
                                 }`}
                             >
                                 {movers.netPoints >= 0 ? "+" : ""}
                                 {movers.netPoints.toFixed(1)} pts
                             </div>
-                            <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                            <div className="mt-1.5 text-xs text-[#60606c] dark:text-slate-400">
                                 Weighted Nifty impact from live heavyweights
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 <span>NSE Breadth ({breadth.total})</span>
-                                <span className="font-mono text-slate-600 dark:text-slate-300">
+                                <span className="font-mono text-[#070709] dark:text-slate-300">
                                     {breadth.advPct}% Bullish
                                 </span>
                             </div>
-                            <div className="mt-1.5 flex items-baseline gap-3 font-mono text-xl font-black">
-                                <span className="text-emerald-600 dark:text-emerald-400">
+                            <div className="mt-2 flex items-baseline gap-3 font-mono text-xl font-semibold">
+                                <span className="text-emerald-700 dark:text-emerald-400">
                                     {breadth.advancers} Adv
                                 </span>
-                                <span className="text-slate-300 dark:text-slate-700">/</span>
+                                <span className="text-[#bebecc] dark:text-slate-700">/</span>
                                 <span className="text-rose-600 dark:text-rose-400">
                                     {breadth.decliners} Dec
                                 </span>
                             </div>
-                            <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-rose-500/30">
+                            <div className="mt-2.5 flex h-2 w-full overflow-hidden rounded-full bg-rose-500/20">
                                 <div
-                                    className="h-full bg-emerald-500 transition-all duration-300"
+                                    className="h-full bg-emerald-600 transition-all duration-300"
                                     style={{ width: `${breadth.advPct}%` }}
                                 />
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <div className="letters-card p-5">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 High R-Factor Movers
                             </div>
-                            <div className="mt-1.5 font-mono text-2xl font-black text-amber-600 dark:text-amber-400">
-                                {breadth.highRFactor}
+                            <div className="mt-2 flex items-baseline gap-2">
+                                <span className="font-mono text-2xl font-semibold text-[#070709] tabular-nums dark:text-white">
+                                    {breadth.highRFactor}
+                                </span>
+                                <span className="rounded-full bg-[#d7e6f5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/20 dark:text-sky-300">
+                                    RF ≥ 2.0
+                                </span>
                             </div>
-                            <div className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                NSE F&amp;O stocks firing with R.Factor ≥ 2.00
+                            <div className="mt-1.5 text-xs text-[#60606c] dark:text-slate-400">
+                                NSE equities showing elevated relative activity
                             </div>
                         </div>
                     </section>
 
                     {/* Index Mover Dual Column Widget */}
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
-                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <section className="letters-card p-6 sm:p-8">
+                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                                <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                     Index Mover · Nifty 50 Heavyweights
                                 </div>
-                                <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
-                                    See Which Stocks Are Moving Nifty Right Now
+                                <h2 className="font-display mt-0.5 text-[22px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
+                                    Equities driving the Nifty index right now
                                 </h2>
                             </div>
                             <Link
                                 href="/desk/market-pulse"
-                                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-700 transition-colors hover:border-emerald-300 hover:text-emerald-700 dark:border-[#263147] dark:bg-[#131823] dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:text-emerald-300"
+                                className="letters-pill-ghost border-[#bebecc] px-4 py-2 text-xs text-[#070709] dark:border-[#2c364b] dark:text-slate-200"
                             >
                                 Open Market Pulse →
                             </Link>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                             {/* Positive Contributors */}
-                            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/35 p-3.5 dark:border-emerald-500/20 dark:bg-emerald-950/15">
-                                <div className="mb-2.5 flex items-center justify-between">
-                                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+                            <div className="rounded-[14px] bg-[#f5f5f5] p-4 dark:bg-[#121722]">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                                         ▲ Positive Index Drivers
                                     </span>
-                                    <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                    <span className="font-mono text-[11px] text-[#8b8b8b]">
                                         Wt% · LTP · Pts
                                     </span>
                                 </div>
                                 <div className="space-y-2">
                                     {movers.positive.length === 0 ? (
-                                        <p className="py-4 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        <p className="py-5 text-center text-xs text-[#8b8b8b]">
                                             No heavyweight positive contributors right now.
                                         </p>
                                     ) : (
@@ -237,25 +242,25 @@ export default function DeskHubClient() {
                                             return (
                                                 <div
                                                     key={m.symbol}
-                                                    className="rounded-lg border border-slate-200/70 bg-white/90 px-3 py-2 dark:border-[#222b3c] dark:bg-[#0d1118]"
+                                                    className="rounded-[12px] border border-[#e5e5ed] bg-white px-3.5 py-2.5 dark:border-[#222b3c] dark:bg-[#0d1118]"
                                                 >
                                                     <div className="flex items-center justify-between gap-2 text-xs">
                                                         <div className="flex items-center gap-2">
-                                                            <span className="font-extrabold text-slate-900 dark:text-white">
+                                                            <span className="font-semibold text-[#070709] dark:text-white">
                                                                 {m.symbol}
                                                             </span>
-                                                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-[#171f2e] dark:text-slate-400">
+                                                            <span className="rounded-full bg-[#f5f5f5] px-2 py-0.5 font-mono text-[10px] font-medium text-[#60606c] dark:bg-[#171f2e] dark:text-slate-400">
                                                                 {m.indexWeightPct.toFixed(1)}%
                                                             </span>
-                                                            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                                                            <span className="rounded-full bg-[#d7e6f5]/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/15 dark:text-sky-300">
                                                                 RF {m.rFactor.toFixed(2)}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center gap-2.5 font-mono">
-                                                            <span className="text-slate-600 dark:text-slate-300">
+                                                            <span className="text-[#60606c] dark:text-slate-300">
                                                                 {formatInr(m.ltp)}
                                                             </span>
-                                                            <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                                                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                                                                 +{m.niftyPointsContrib.toFixed(2)} pts
                                                             </span>
                                                             <a
@@ -263,15 +268,15 @@ export default function DeskHubClient() {
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 title={`Open ${m.symbol} chart`}
-                                                                className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400"
+                                                                className="text-[#2597d0] hover:opacity-75"
                                                             >
                                                                 ↗
                                                             </a>
                                                         </div>
                                                     </div>
-                                                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#171f2e]">
+                                                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f5f5f5] dark:bg-[#171f2e]">
                                                         <div
-                                                            className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                                                            className="h-full rounded-full bg-emerald-600 transition-all duration-300"
                                                             style={{ width: `${barPct}%` }}
                                                         />
                                                     </div>
@@ -283,18 +288,18 @@ export default function DeskHubClient() {
                             </div>
 
                             {/* Negative Contributors */}
-                            <div className="rounded-xl border border-rose-200/80 bg-rose-50/35 p-3.5 dark:border-rose-500/20 dark:bg-rose-950/15">
-                                <div className="mb-2.5 flex items-center justify-between">
-                                    <span className="text-xs font-extrabold text-rose-700 dark:text-rose-400">
+                            <div className="rounded-[14px] bg-[#f5f5f5] p-4 dark:bg-[#121722]">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
                                         ▼ Index Draggers
                                     </span>
-                                    <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                    <span className="font-mono text-[11px] text-[#8b8b8b]">
                                         Wt% · LTP · Pts
                                     </span>
                                 </div>
                                 <div className="space-y-2">
                                     {movers.negative.length === 0 ? (
-                                        <p className="py-4 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        <p className="py-5 text-center text-xs text-[#8b8b8b]">
                                             No heavyweight index draggers right now.
                                         </p>
                                     ) : (
@@ -310,25 +315,25 @@ export default function DeskHubClient() {
                                             return (
                                                 <div
                                                     key={m.symbol}
-                                                    className="rounded-lg border border-slate-200/70 bg-white/90 px-3 py-2 dark:border-[#222b3c] dark:bg-[#0d1118]"
+                                                    className="rounded-[12px] border border-[#e5e5ed] bg-white px-3.5 py-2.5 dark:border-[#222b3c] dark:bg-[#0d1118]"
                                                 >
                                                     <div className="flex items-center justify-between gap-2 text-xs">
                                                         <div className="flex items-center gap-2">
-                                                            <span className="font-extrabold text-slate-900 dark:text-white">
+                                                            <span className="font-semibold text-[#070709] dark:text-white">
                                                                 {m.symbol}
                                                             </span>
-                                                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-[#171f2e] dark:text-slate-400">
+                                                            <span className="rounded-full bg-[#f5f5f5] px-2 py-0.5 font-mono text-[10px] font-medium text-[#60606c] dark:bg-[#171f2e] dark:text-slate-400">
                                                                 {m.indexWeightPct.toFixed(1)}%
                                                             </span>
-                                                            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                                                            <span className="rounded-full bg-[#d7e6f5]/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#070709] dark:bg-[#2597d0]/15 dark:text-sky-300">
                                                                 RF {m.rFactor.toFixed(2)}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center gap-2.5 font-mono">
-                                                            <span className="text-slate-600 dark:text-slate-300">
+                                                            <span className="text-[#60606c] dark:text-slate-300">
                                                                 {formatInr(m.ltp)}
                                                             </span>
-                                                            <span className="font-extrabold text-rose-600 dark:text-rose-400">
+                                                            <span className="font-semibold text-rose-600 dark:text-rose-400">
                                                                 {m.niftyPointsContrib.toFixed(2)} pts
                                                             </span>
                                                             <a
@@ -336,13 +341,13 @@ export default function DeskHubClient() {
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 title={`Open ${m.symbol} chart`}
-                                                                className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+                                                                className="text-[#2597d0] hover:opacity-75"
                                                             >
                                                                 ↗
                                                             </a>
                                                         </div>
                                                     </div>
-                                                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#171f2e]">
+                                                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f5f5f5] dark:bg-[#171f2e]">
                                                         <div
                                                             className="h-full rounded-full bg-rose-500 transition-all duration-300"
                                                             style={{ width: `${barPct}%` }}
@@ -358,37 +363,37 @@ export default function DeskHubClient() {
                     </section>
 
                     {/* Live Top R-Factor Leaders & Top Sector Momentum */}
-                    <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="mb-3 flex items-center justify-between gap-2">
+                    <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                        <div className="letters-card p-6 sm:p-7">
+                            <div className="mb-4 flex items-center justify-between gap-2">
                                 <div>
-                                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                         Market Pulse Snapshot
                                     </div>
-                                    <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                                    <h2 className="font-display mt-0.5 text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
                                         Top Live R-Factor Leaders
                                     </h2>
                                 </div>
                                 <Link
                                     href="/desk/market-pulse"
-                                    className="text-xs font-extrabold text-emerald-700 hover:underline dark:text-emerald-400"
+                                    className="text-xs font-medium text-[#070709] hover:underline dark:text-slate-200"
                                 >
                                     View All →
                                 </Link>
                             </div>
-                            <div className="space-y-2">
+                            <div className="space-y-2.5">
                                 {topPulse.map((item) => (
                                     <div
                                         key={item.symbol}
-                                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 dark:border-[#1e2636] dark:bg-[#121722]"
+                                        className="flex items-center justify-between gap-3 rounded-[12px] bg-[#f5f5f5] px-3.5 py-2.5 dark:bg-[#121722]"
                                     >
                                         <div className="min-w-0">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className="text-sm font-extrabold text-slate-950 dark:text-white">
+                                                <span className="text-sm font-semibold text-[#070709] dark:text-white">
                                                     {item.symbol}
                                                 </span>
                                                 <span
-                                                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                                         item.bias === "Bullish"
                                                             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                                             : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
@@ -397,19 +402,19 @@ export default function DeskHubClient() {
                                                     {item.activityTag}
                                                 </span>
                                             </div>
-                                            <div className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                            <div className="mt-0.5 truncate text-[11px] text-[#60606c] dark:text-slate-400">
                                                 {item.sectorName} · {item.oiBuildup}
                                             </div>
                                         </div>
                                         <div className="flex shrink-0 items-center gap-3 font-mono">
                                             <div className="text-right">
-                                                <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                                <div className="text-xs font-semibold text-[#070709] dark:text-slate-100">
                                                     {formatInr(item.ltp)}
                                                 </div>
                                                 <div
-                                                    className={`text-[11px] font-extrabold ${
+                                                    className={`text-[11px] font-semibold ${
                                                         item.changePercent >= 0
-                                                            ? "text-emerald-600 dark:text-emerald-400"
+                                                            ? "text-emerald-700 dark:text-emerald-400"
                                                             : "text-rose-600 dark:text-rose-400"
                                                     }`}
                                                 >
@@ -417,14 +422,14 @@ export default function DeskHubClient() {
                                                     {item.changePercent.toFixed(2)}%
                                                 </div>
                                             </div>
-                                            <span className="rounded-lg bg-amber-500/15 px-2 py-1 text-xs font-black text-amber-700 dark:text-amber-300">
+                                            <span className="rounded-full bg-[#d7e6f5] px-2.5 py-1 text-xs font-semibold text-[#070709] dark:bg-[#2597d0]/20 dark:text-sky-300">
                                                 {item.rFactor.toFixed(2)}
                                             </span>
                                             <a
                                                 href={tradingViewUrl(item.symbol)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-xs text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400"
+                                                className="text-xs text-[#2597d0] hover:opacity-75"
                                             >
                                                 ↗
                                             </a>
@@ -434,19 +439,19 @@ export default function DeskHubClient() {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="letters-card p-6 sm:p-7">
+                            <div className="mb-4 flex items-center justify-between gap-2">
                                 <div>
-                                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                         Sector Scope Snapshot
                                     </div>
-                                    <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                                    <h2 className="font-display mt-0.5 text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
                                         Leading Sectors by Avg R-Factor
                                     </h2>
                                 </div>
                                 <Link
                                     href="/desk/sector-scope"
-                                    className="text-xs font-extrabold text-emerald-700 hover:underline dark:text-emerald-400"
+                                    className="text-xs font-medium text-[#070709] hover:underline dark:text-slate-200"
                                 >
                                     Expand Sectors →
                                 </Link>
@@ -460,38 +465,38 @@ export default function DeskHubClient() {
                                     return (
                                         <div
                                             key={sec.sectorId}
-                                            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5 dark:border-[#1e2636] dark:bg-[#121722]"
+                                            className="rounded-[12px] bg-[#f5f5f5] px-3.5 py-3 dark:bg-[#121722]"
                                         >
                                             <div className="flex items-center justify-between gap-2 text-xs">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-extrabold text-slate-950 dark:text-white">
+                                                    <span className="font-semibold text-[#070709] dark:text-white">
                                                         {sec.sectorName}
                                                     </span>
-                                                    <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                                                    <span className="font-mono text-[10px] text-[#8b8b8b]">
                                                         {sec.advancers}↑ / {sec.decliners}↓
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center gap-2.5 font-mono">
                                                     <span
-                                                        className={`font-extrabold ${
+                                                        className={`font-semibold ${
                                                             sec.avgChangePct >= 0
-                                                                ? "text-emerald-600 dark:text-emerald-400"
+                                                                ? "text-emerald-700 dark:text-emerald-400"
                                                                 : "text-rose-600 dark:text-rose-400"
                                                         }`}
                                                     >
                                                         {sec.avgChangePct >= 0 ? "+" : ""}
                                                         {sec.avgChangePct.toFixed(2)}%
                                                     </span>
-                                                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-black text-amber-700 dark:text-amber-300">
+                                                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#070709] dark:bg-[#1a2232] dark:text-slate-200">
                                                         RF {sec.avgRFactor.toFixed(2)}
                                                     </span>
                                                 </div>
                                             </div>
-                                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-[#1c2434]">
+                                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#e5e5ed] dark:bg-[#1c2434]">
                                                 <div
                                                     className={`h-full rounded-full transition-all duration-300 ${
                                                         sec.bias === "Bullish"
-                                                            ? "bg-emerald-500"
+                                                            ? "bg-[#2597d0]"
                                                             : "bg-rose-500"
                                                     }`}
                                                     style={{ width: `${widthPct}%` }}
@@ -506,37 +511,38 @@ export default function DeskHubClient() {
                 </>
             )}
 
-            {/* 6 TradeFinder Module Launchers */}
-            <section className="space-y-3">
+            {/* 6 Pro Desk Module Launchers */}
+            <section className="space-y-4 pt-2">
                 <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
-                        All 6 Pro Desk Modules
+                    <h2 className="font-display text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
+                        All Six Pro Desk Workbenches
                     </h2>
-                    <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                        {DESK_MODULES.length} Live Workbenches
+                    <span className="font-mono text-xs text-[#8b8b8b]">
+                        {DESK_MODULES.length} Live Modules
                     </span>
                 </div>
-                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {DESK_MODULES.map((mod) => (
                         <Link
                             key={mod.slug}
                             href={mod.href}
-                            className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md dark:border-[#222b3c] dark:bg-[#0d1118] dark:hover:border-emerald-500/40"
+                            className="letters-card group flex flex-col justify-between p-6 transition-transform duration-150 hover:-translate-y-0.5"
                         >
                             <div>
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-extrabold text-slate-600 dark:border-[#273145] dark:bg-[#131823] dark:text-slate-300">
-                                        {mod.badge}
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#070709] dark:border-[#2c364b] dark:bg-[#141a26] dark:text-slate-200">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                                        <span>{mod.badge}</span>
                                     </span>
-                                    <span className="text-xs font-extrabold text-emerald-600 opacity-75 transition-opacity group-hover:opacity-100 dark:text-emerald-400">
+                                    <span className="text-xs font-medium text-[#60606c] transition-transform group-hover:translate-x-0.5 group-hover:text-[#070709] dark:text-slate-400">
                                         Launch →
                                     </span>
                                 </div>
-                                <h3 className="font-display mt-3 text-base font-extrabold text-slate-950 dark:text-white">
+                                <h3 className="font-display mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#070709] dark:text-white">
                                     {mod.title}
                                 </h3>
-                                <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                    {mod.subtitle}
+                                <p className="mt-1.5 text-[13px] leading-[1.49] text-[#60606c] dark:text-slate-400">
+                                    {mod.description}
                                 </p>
                             </div>
                         </Link>

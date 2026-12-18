@@ -141,29 +141,31 @@ export default function OptionApexModule() {
     return (
         <div className="space-y-5">
             {/* Header + Controls */}
-            <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-6 lg:flex-row lg:items-center lg:justify-between dark:border-[#222b3c] dark:bg-[#0d1118]">
-                <div className="space-y-1">
+            <section className="letters-card flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+                <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                            02 · Live Intraday Candle Positioning Strip
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709] bg-white px-3 py-1 text-[11px] font-medium text-[#070709] dark:border-[#323d52] dark:bg-[#141a26] dark:text-slate-200">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
+                            <span>02 · Intraday Candle Positioning</span>
                         </span>
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                            YAHOO LIVE BARS
+                        <span className="rounded-full border border-[#bebecc] bg-[#f5f5f5] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-[#070709] dark:border-[#283144] dark:bg-[#141a26] dark:text-slate-200">
+                            Yahoo Live Bars
                         </span>
-                        <span className="font-mono text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="font-mono text-[11px] text-[#8b8b8b]">
                             {updatedIst}
                         </span>
                     </div>
-                    <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+                    <h1 className="font-display text-2xl font-semibold leading-[1.1] tracking-[-0.04em] text-[#070709] sm:text-[34px] dark:text-white">
                         Option Apex
                     </h1>
-                    <p className="text-xs font-medium text-slate-600 sm:text-sm dark:text-slate-400">
-                        Live candle-by-candle positioning tracking Long Buildup, Short Buildup, Short Covering, and Long Unwinding throughout the session.
+                    <p className="max-w-2xl text-[14px] leading-[1.49] text-[#60606c] sm:text-[15px] dark:text-slate-400">
+                        Inspect candle-by-candle Long Buildup, Short Buildup, Short Covering, and
+                        Long Unwinding across the intraday session.
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
+                    <div className="inline-flex h-10 items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-1 dark:border-[#242e42] dark:bg-[#131822]">
                         {(["NIFTY", "BANKNIFTY"] as const).map((sym) => (
                             <button
                                 key={sym}
@@ -174,10 +176,10 @@ export default function OptionApexModule() {
                                     setHasError(false);
                                     setSymbol(sym);
                                 }}
-                                className={`h-full rounded-lg px-3 font-mono text-xs font-extrabold transition-all ${
+                                className={`h-full rounded-full px-3.5 font-mono text-xs font-semibold transition-all ${
                                     symbol === sym
-                                        ? "bg-slate-950 text-white shadow-xs dark:bg-emerald-500 dark:text-slate-950"
-                                        : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                        ? "bg-[#070709] text-white shadow-[var(--shadow-subtle-2)] dark:bg-white dark:text-[#070709]"
+                                        : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                                 }`}
                             >
                                 {sym}
@@ -185,7 +187,7 @@ export default function OptionApexModule() {
                         ))}
                     </div>
 
-                    <div className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-[#242e42] dark:bg-[#131822]">
+                    <div className="inline-flex h-10 items-center rounded-full border border-[#e5e5ed] bg-[#f5f5f5] p-1 dark:border-[#242e42] dark:bg-[#131822]">
                         {(["15m", "5m"] as const).map((tf) => (
                             <button
                                 key={tf}
@@ -196,10 +198,10 @@ export default function OptionApexModule() {
                                     setHasError(false);
                                     setTimeframe(tf);
                                 }}
-                                className={`h-full rounded-lg px-3 font-mono text-xs font-extrabold transition-all ${
+                                className={`h-full rounded-full px-3 font-mono text-xs font-semibold transition-all ${
                                     timeframe === tf
-                                        ? "bg-white text-slate-950 shadow-xs dark:bg-[#232c3f] dark:text-white"
-                                        : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                                        ? "bg-white text-[#070709] shadow-2xs dark:bg-[#232c3f] dark:text-white"
+                                        : "text-[#60606c] hover:text-[#070709] dark:text-slate-400 dark:hover:text-white"
                                 }`}
                             >
                                 {tf}
@@ -210,7 +212,8 @@ export default function OptionApexModule() {
                     <button
                         type="button"
                         onClick={triggerReload}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 hover:bg-slate-50 dark:border-[#263044] dark:bg-[#131823] dark:text-slate-100"
+                        aria-label="Reload option apex"
+                        className="letters-pill-ghost h-10 w-10 border-[#bebecc] text-sm text-[#2597d0] dark:border-[#263044]"
                     >
                         ↻
                     </button>
@@ -229,12 +232,12 @@ export default function OptionApexModule() {
                 <>
                     {/* Summary KPI Strip */}
                     <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <div className="letters-card p-4">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                 Day Sentiment
                             </div>
                             <div
-                                className={`mt-1 font-mono text-xl font-extrabold tabular-nums ${
+                                className={`mt-1.5 font-mono text-xl font-semibold tabular-nums ${
                                     summaryStats.avgSentiment >= 0
                                         ? "text-emerald-700 dark:text-emerald-400"
                                         : "text-rose-600 dark:text-rose-400"
@@ -244,35 +247,35 @@ export default function OptionApexModule() {
                                 {summaryStats.avgSentiment} / 100
                             </div>
                         </div>
-                        <div className="rounded-2xl border border-emerald-200/80 bg-white p-3.5 shadow-sm dark:border-emerald-500/25 dark:bg-[#0d1118]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                        <div className="letters-card p-4">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                                 Long Buildup
                             </div>
-                            <div className="mt-1 font-mono text-xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                            <div className="mt-1.5 font-mono text-xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                 {summaryStats.counts.longBuildup} bars
                             </div>
                         </div>
-                        <div className="rounded-2xl border border-teal-200/80 bg-white p-3.5 shadow-sm dark:border-teal-500/25 dark:bg-[#0d1118]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                        <div className="letters-card p-4">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#2597d0]">
                                 Short Covering
                             </div>
-                            <div className="mt-1 font-mono text-xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                            <div className="mt-1.5 font-mono text-xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                 {summaryStats.counts.shortCovering} bars
                             </div>
                         </div>
-                        <div className="rounded-2xl border border-rose-200/80 bg-white p-3.5 shadow-sm dark:border-rose-500/25 dark:bg-[#0d1118]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                        <div className="letters-card p-4">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-rose-600 dark:text-rose-400">
                                 Short Buildup
                             </div>
-                            <div className="mt-1 font-mono text-xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                            <div className="mt-1.5 font-mono text-xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                 {summaryStats.counts.shortBuildup} bars
                             </div>
                         </div>
-                        <div className="col-span-2 rounded-2xl border border-amber-200/80 bg-white p-3.5 shadow-sm lg:col-span-1 dark:border-amber-500/25 dark:bg-[#0d1118]">
-                            <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                        <div className="letters-card col-span-2 p-4 lg:col-span-1">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300">
                                 Long Unwinding
                             </div>
-                            <div className="mt-1 font-mono text-xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                            <div className="mt-1.5 font-mono text-xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                 {summaryStats.counts.longUnwinding} bars
                             </div>
                         </div>
@@ -280,12 +283,12 @@ export default function OptionApexModule() {
 
                     {/* Live Candlestick Chart + Selected Candle Inspector */}
                     <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 xl:col-span-8 dark:border-[#222b3c] dark:bg-[#0d1118]">
+                        <div className="letters-card p-5 sm:p-6 xl:col-span-8">
                             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#60606c] dark:text-slate-400">
                                     {symbol} {timeframe} Live Intraday Candles ({allCandles.length})
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-400">
+                                <span className="text-[11px] text-[#8b8b8b]">
                                     Click any bar to inspect
                                 </span>
                             </div>
@@ -307,20 +310,19 @@ export default function OptionApexModule() {
                                                 y1={y}
                                                 y2={y}
                                                 stroke="currentColor"
-                                                className="text-slate-200/70 dark:text-[#1b2333]"
+                                                className="text-[#e5e5ed] dark:text-[#1b2333]"
                                                 strokeDasharray="3 3"
                                             />
                                         );
                                     })}
 
-                                    {/* Separator between Candles & Sentiment Histogram */}
                                     <line
                                         x1="0"
                                         x2={chartW}
                                         y1={priceH + 6}
                                         y2={priceH + 6}
                                         stroke="currentColor"
-                                        className="text-slate-200 dark:text-[#212b3f]"
+                                        className="text-[#e5e5ed] dark:text-[#212b3f]"
                                     />
                                     <line
                                         x1="0"
@@ -328,7 +330,7 @@ export default function OptionApexModule() {
                                         y1={priceH + 6 + sentH / 2}
                                         y2={priceH + 6 + sentH / 2}
                                         stroke="currentColor"
-                                        className="text-slate-200/70 dark:text-[#1b2333]"
+                                        className="text-[#e5e5ed] dark:text-[#1b2333]"
                                         strokeDasharray="2 2"
                                     />
 
@@ -371,7 +373,7 @@ export default function OptionApexModule() {
                                                         width={stepX * 0.9}
                                                         height={totalH - 22}
                                                         rx="5"
-                                                        className="fill-slate-100 dark:fill-[#151e2e]"
+                                                        className="fill-[#d7e6f5]/50 dark:fill-[#151e2e]"
                                                     />
                                                 )}
                                                 <line
@@ -379,7 +381,7 @@ export default function OptionApexModule() {
                                                     x2={cx}
                                                     y1={yHigh}
                                                     y2={yLow}
-                                                    stroke={isUp ? "#10b981" : "#f43f5e"}
+                                                    stroke={isUp ? "#059669" : "#dc2626"}
                                                     strokeWidth="1.8"
                                                 />
                                                 <rect
@@ -388,9 +390,8 @@ export default function OptionApexModule() {
                                                     width={bodyW}
                                                     height={bodyH}
                                                     rx="2"
-                                                    fill={isUp ? "#10b981" : "#f43f5e"}
+                                                    fill={isUp ? "#059669" : "#dc2626"}
                                                 />
-                                                {/* Sentiment Momentum Bar */}
                                                 <rect
                                                     x={cx - bodyW / 2}
                                                     y={
@@ -403,8 +404,8 @@ export default function OptionApexModule() {
                                                     rx="1.5"
                                                     fill={
                                                         candle.sentimentScore >= 0
-                                                            ? "#10b981"
-                                                            : "#f43f5e"
+                                                            ? "#2597d0"
+                                                            : "#dc2626"
                                                     }
                                                     fillOpacity="0.85"
                                                 />
@@ -413,10 +414,10 @@ export default function OptionApexModule() {
                                                         x={cx}
                                                         y={totalH - 5}
                                                         textAnchor="middle"
-                                                        className={`fill-current font-mono text-[9px] font-bold ${
+                                                        className={`fill-current font-mono text-[9px] font-semibold ${
                                                             isSelected
-                                                                ? "text-emerald-600 dark:text-emerald-400"
-                                                                : "text-slate-400"
+                                                                ? "text-[#2597d0]"
+                                                                : "text-[#8b8b8b]"
                                                         }`}
                                                     >
                                                         {candle.time}
@@ -429,20 +430,20 @@ export default function OptionApexModule() {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm xl:col-span-4 dark:border-[#222b3c] dark:bg-[#0d1118]">
+                        <div className="letters-card p-6 xl:col-span-4">
                             {activeCandle ? (
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                                            <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#8b8b8b]">
                                                 Selected Candle · {activeCandle.time} IST
                                             </div>
-                                            <div className="font-display mt-0.5 text-2xl font-extrabold text-slate-950 tabular-nums dark:text-white">
+                                            <div className="font-display mt-0.5 text-2xl font-semibold text-[#070709] tabular-nums dark:text-white">
                                                 {activeCandle.close.toLocaleString("en-IN")}
                                             </div>
                                         </div>
                                         <span
-                                            className={`rounded-lg border px-2.5 py-1 text-xs font-extrabold ${getOiBadgeClasses(
+                                            className={`rounded-full border px-3 py-1 text-xs font-medium ${getOiBadgeClasses(
                                                 activeCandle.buildupType
                                             )}`}
                                         >
@@ -450,25 +451,21 @@ export default function OptionApexModule() {
                                         </span>
                                     </div>
 
-                                    <p className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs font-medium leading-relaxed text-slate-700 dark:border-[#1f283a] dark:bg-[#121723] dark:text-slate-300">
+                                    <p className="rounded-[12px] bg-[#f5f5f5] p-3.5 text-xs leading-relaxed text-[#60606c] dark:bg-[#121723] dark:text-slate-300">
                                         {activeCandle.note}
                                     </p>
 
                                     <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#1f283a] dark:bg-[#111622]">
-                                            <div className="text-[10px] font-bold text-slate-400">
-                                                Open
-                                            </div>
-                                            <div className="mt-0.5 font-extrabold text-slate-900 dark:text-white">
+                                        <div className="rounded-[12px] bg-[#f5f5f5] p-3 dark:bg-[#111622]">
+                                            <div className="text-[10px] text-[#8b8b8b]">Open</div>
+                                            <div className="mt-0.5 font-semibold text-[#070709] dark:text-white">
                                                 {activeCandle.open.toLocaleString("en-IN")}
                                             </div>
                                         </div>
-                                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#1f283a] dark:bg-[#111622]">
-                                            <div className="text-[10px] font-bold text-slate-400">
-                                                Bar Δ%
-                                            </div>
+                                        <div className="rounded-[12px] bg-[#f5f5f5] p-3 dark:bg-[#111622]">
+                                            <div className="text-[10px] text-[#8b8b8b]">Bar Δ%</div>
                                             <div
-                                                className={`mt-0.5 font-extrabold ${
+                                                className={`mt-0.5 font-semibold ${
                                                     activeCandle.priceDeltaPct >= 0
                                                         ? "text-emerald-700 dark:text-emerald-400"
                                                         : "text-rose-600 dark:text-rose-400"
@@ -478,19 +475,19 @@ export default function OptionApexModule() {
                                                 {activeCandle.priceDeltaPct.toFixed(2)}%
                                             </div>
                                         </div>
-                                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#1f283a] dark:bg-[#111622]">
-                                            <div className="text-[10px] font-bold text-slate-400">
+                                        <div className="rounded-[12px] bg-[#f5f5f5] p-3 dark:bg-[#111622]">
+                                            <div className="text-[10px] text-[#8b8b8b]">
                                                 Low – High
                                             </div>
-                                            <div className="mt-0.5 font-bold text-slate-800 dark:text-slate-200">
+                                            <div className="mt-0.5 font-semibold text-[#070709] dark:text-slate-200">
                                                 {activeCandle.low} – {activeCandle.high}
                                             </div>
                                         </div>
-                                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-[#1f283a] dark:bg-[#111622]">
-                                            <div className="text-[10px] font-bold text-slate-400">
+                                        <div className="rounded-[12px] bg-[#f5f5f5] p-3 dark:bg-[#111622]">
+                                            <div className="text-[10px] text-[#8b8b8b]">
                                                 Sentiment
                                             </div>
-                                            <div className="mt-0.5 font-extrabold text-slate-800 dark:text-slate-200">
+                                            <div className="mt-0.5 font-semibold text-[#2597d0]">
                                                 {activeCandle.sentimentScore >= 0 ? "+" : ""}
                                                 {activeCandle.sentimentScore}
                                             </div>
@@ -507,9 +504,9 @@ export default function OptionApexModule() {
                     </section>
 
                     {/* Candle-by-Candle Vertical Strip */}
-                    <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5 dark:border-[#222b3c] dark:bg-[#0d1118]">
+                    <section className="letters-card p-5 sm:p-6">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="font-display text-base font-extrabold text-slate-950 dark:text-white">
+                            <h2 className="font-display text-[20px] font-semibold tracking-[-0.03em] text-[#070709] dark:text-white">
                                 Candle-by-Candle Position Strip
                             </h2>
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -520,10 +517,10 @@ export default function OptionApexModule() {
                                             key={bf}
                                             type="button"
                                             onClick={() => setBuildupFilter(bf)}
-                                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                                            className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                                                 active
-                                                    ? "border-emerald-500 bg-slate-950 text-white dark:bg-emerald-500 dark:text-slate-950"
-                                                    : "border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-950 dark:border-[#253044] dark:bg-[#131823] dark:text-slate-400 dark:hover:text-white"
+                                                    ? "border-[#070709] bg-[#070709] text-white dark:border-white dark:bg-white dark:text-[#070709]"
+                                                    : "border-[#bebecc] bg-white text-[#60606c] hover:text-[#070709] dark:border-[#253044] dark:bg-[#131823] dark:text-slate-400 dark:hover:text-white"
                                             }`}
                                         >
                                             {bf === "ALL" ? "All Candles" : bf}
@@ -547,29 +544,29 @@ export default function OptionApexModule() {
                                             key={c.id}
                                             type="button"
                                             onClick={() => setSelectedCandleId(c.id)}
-                                            className={`flex w-full flex-col justify-between gap-2 rounded-xl border p-3 text-left transition-all sm:flex-row sm:items-center ${
+                                            className={`flex w-full flex-col justify-between gap-2 rounded-[12px] border p-3.5 text-left transition-all sm:flex-row sm:items-center ${
                                                 selected
-                                                    ? "border-emerald-500/60 bg-emerald-50/40 dark:border-emerald-500/40 dark:bg-[#131e2c]"
-                                                    : "border-slate-200/80 bg-slate-50/60 hover:border-slate-300 dark:border-[#1e2738] dark:bg-[#111622] dark:hover:border-[#2f3d57]"
+                                                    ? "border-[#070709] bg-[#d7e6f5]/45 dark:border-[#2597d0]/40 dark:bg-[#131e2c]"
+                                                    : "border-[#e5e5ed] bg-[#f5f5f5]/70 hover:border-[#bebecc] dark:border-[#1e2738] dark:bg-[#111622] dark:hover:border-[#2f3d57]"
                                             }`}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <span className="rounded-md bg-slate-950 px-2 py-1 font-mono text-xs font-extrabold text-white dark:bg-[#1c2536]">
+                                                <span className="rounded-full bg-[#070709] px-2.5 py-1 font-mono text-xs font-semibold text-white dark:bg-[#1c2536]">
                                                     {c.time}
                                                 </span>
                                                 <span
-                                                    className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getOiBadgeClasses(
+                                                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${getOiBadgeClasses(
                                                         c.buildupType
                                                     )}`}
                                                 >
                                                     {c.buildupType}
                                                 </span>
-                                                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                                                <span className="text-xs text-[#60606c] dark:text-slate-300">
                                                     {c.note}
                                                 </span>
                                             </div>
 
-                                            <div className="flex shrink-0 items-center gap-4 font-mono text-xs font-bold tabular-nums">
+                                            <div className="flex shrink-0 items-center gap-4 font-mono text-xs font-semibold tabular-nums">
                                                 <span
                                                     className={
                                                         c.priceDeltaPct >= 0
@@ -581,7 +578,7 @@ export default function OptionApexModule() {
                                                     {c.priceDeltaPct >= 0 ? "+" : ""}
                                                     {c.priceDeltaPct.toFixed(2)}%)
                                                 </span>
-                                                <span className="text-slate-500 dark:text-slate-400">
+                                                <span className="text-[#2597d0]">
                                                     Sent {c.sentimentScore >= 0 ? "+" : ""}
                                                     {c.sentimentScore}
                                                 </span>

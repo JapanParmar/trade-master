@@ -41,7 +41,7 @@ export default function CustomLookupBar({
         if (!res.ok) {
             setFeedback({
                 tone: "error",
-                message: res.error ?? "Unable to find symbol.",
+                message: res.error ?? "Unable to locate NSE ticker.",
             });
             return;
         }
@@ -50,49 +50,55 @@ export default function CustomLookupBar({
         if (res.symbol) {
             setFeedback({
                 tone: "ok",
-                message: `Added ${res.symbol}.NS to live stream.`,
+                message: `${res.symbol}.NS added to live stream.`,
             });
             onAddedSuccess?.(res.symbol);
         }
     };
 
     return (
-        <div className="rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-sm dark:border-[#222b3c] dark:bg-[#0d1118]">
-            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="letters-card px-5 py-3.5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <form
                     onSubmit={(e) => void handleSubmit(e)}
-                    className="flex flex-wrap items-center gap-2"
+                    className="flex flex-wrap items-center gap-2.5"
                 >
-                    <span className="font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        On-Demand .NS Lookup
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#070709]/15 bg-[#f5f5f5] px-3 py-1 text-[12px] font-medium text-[#070709] dark:border-[#253044] dark:bg-[#131823] dark:text-slate-200">
+                        <svg viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5 text-[#2597d0]" aria-hidden="true">
+                            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
+                            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        </svg>
+                        <span>Lookup .NS</span>
                     </span>
-                    <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 focus-within:border-emerald-500 dark:border-[#253044] dark:bg-[#131823]">
+
+                    <div className="flex items-center overflow-hidden rounded-[12px] border border-dashed border-[#bebecc] bg-white transition-colors focus-within:border-solid focus-within:border-[#070709] hover:border-[#8b8b8b] dark:border-[#253044] dark:bg-[#131823] dark:focus-within:border-slate-300">
                         <input
                             type="text"
                             value={tickerInput}
                             onChange={(e) => setTickerInput(e.target.value)}
-                            placeholder="Any NSE symbol (e.g. RAILTEL, YESBANK)"
+                            placeholder="Add any NSE symbol (e.g. RAILTEL, YESBANK)"
                             aria-label="On-demand NSE symbol lookup"
-                            className="h-8 w-56 bg-transparent px-3 font-mono text-xs font-bold uppercase text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:font-medium placeholder:text-slate-400 focus:outline-none dark:text-white"
+                            className="h-9 w-60 bg-transparent px-3 font-mono text-xs font-semibold uppercase text-[#070709] placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-[#8b8b8b] focus:outline-none dark:text-white"
                         />
-                        <span className="border-l border-slate-200 px-2 font-mono text-[10.5px] font-bold text-slate-400 dark:border-[#253044]">
+                        <span className="border-l border-[#e5e5ed] px-2.5 font-mono text-[11px] font-medium text-[#8b8b8b] dark:border-[#253044]">
                             .NS
                         </span>
                     </div>
+
                     <button
                         type="submit"
                         disabled={busy || !tickerInput.trim()}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-slate-950 px-3 text-xs font-extrabold text-white transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                        className="letters-pill-cta h-9 px-4 text-[13px] disabled:opacity-45"
                     >
-                        {busy ? "Fetching..." : "+ Add Live"}
+                        {busy ? "Fetching..." : "+ Add Ticker"}
                     </button>
 
                     {feedback && (
                         <span
-                            className={`text-xs font-semibold ${
+                            className={`text-xs font-medium ${
                                 feedback.tone === "error"
                                     ? "text-rose-600 dark:text-rose-400"
-                                    : "text-emerald-700 dark:text-emerald-400"
+                                    : "text-[#070709] dark:text-emerald-300"
                             }`}
                         >
                             {feedback.message}
@@ -102,20 +108,21 @@ export default function CustomLookupBar({
 
                 {customSymbols.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                            Custom:
+                        <span className="text-[11px] font-medium text-[#8b8b8b]">
+                            Added:
                         </span>
                         {customSymbols.map((sym) => (
                             <span
                                 key={sym}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300/70 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-extrabold text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#070709]/20 bg-[#f5f5f5] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#070709] dark:border-[#2c364b] dark:bg-[#141a26] dark:text-slate-200"
                             >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#2597d0]" />
                                 <span>{sym}</span>
                                 <button
                                     type="button"
                                     onClick={() => onRemove(sym)}
                                     aria-label={`Remove ${sym}`}
-                                    className="text-emerald-700/70 hover:text-rose-600 dark:text-emerald-300/70 dark:hover:text-rose-400"
+                                    className="text-[#8b8b8b] transition-colors hover:text-rose-600 dark:hover:text-rose-400"
                                 >
                                     ✕
                                 </button>
